@@ -66,7 +66,7 @@ npm run dev
 ## 디렉터리 구조
 
 ```text
-zeroleak-pdf/
+MoneyMoneyMoney/ (zeroleak-pdf)
 ├── index.html                  # 정적 마케팅 랜딩 페이지
 ├── privacy.html / terms.html / licenses.html
 ├── studio/                     # /studio/ SPA 진입점
@@ -81,9 +81,10 @@ zeroleak-pdf/
 ├── src/
 │   ├── App.tsx                 # 메인 스튜디오 앱
 │   ├── components/             # Header, LandingHero, RedactionWorkspace, PricingModal, VerificationModal 등
+│   │   └── workspace/          # WorkspaceLeftSidebar, WorkspaceStage, WorkspaceRightSidebar
 │   ├── config/monetization.ts  # Polar.sh 결제 링크·Org/Benefit ID·플랜 제한 설정
 │   ├── i18n/translations.ts    # 영문/한국어 번역 번들
-│   ├── lib/                    # pdfEngine, piiDetector, textMapper, pdfRedactor, license, samplePdf
+│   ├── lib/                    # pdfEngine, piiDetector, textMapper, pdfRedactor, redactionHistory, license, samplePdf
 │   └── types/redaction.ts
 ├── scripts/
 │   ├── copy-pdfjs-assets.mjs   # pdfjs-dist WASM/CMap 복사

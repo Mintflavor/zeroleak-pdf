@@ -7,31 +7,13 @@ import {
   isValidKoreanRrn,
   isValidLuhn,
 } from '../src/lib/piiDetector';
+import { computeValidBizNo, computeValidRrn } from '../src/lib/samplePdf';
 import type { PiiCategory } from '../src/types/redaction';
-
-function makeValidRrn(prefix6: string, gender: number, mid5 = '23456'): string {
-  const base12 = `${prefix6}${gender}${mid5}`;
-  const weights = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5];
-  let sum = 0;
-  for (let i = 0; i < 12; i += 1) sum += Number(base12[i]) * weights[i];
-  const base = gender >= 5 ? 13 : 11;
-  const check = (base - (sum % 11)) % 10;
-  return `${prefix6}-${gender}${mid5}${check}`;
-}
-
-function makeValidBizNo(prefix9: string): string {
-  const weights = [1, 3, 7, 1, 3, 7, 1, 3, 5];
-  let sum = 0;
-  for (let i = 0; i < 9; i += 1) sum += Number(prefix9[i]) * weights[i];
-  sum += Math.floor((Number(prefix9[8]) * 5) / 10);
-  const check = (10 - (sum % 10)) % 10;
-  return `${prefix9.slice(0, 3)}-${prefix9.slice(3, 5)}-${prefix9.slice(5, 9)}${check}`;
-}
 
 describe('PII Checksum Validators', () => {
   it('validates Korean RRN checksums for citizens and foreigners', () => {
-    const citizen = makeValidRrn('900101', 1);
-    const foreigner = makeValidRrn('880715', 5);
+    const citizen = computeValidRrn('900101', 1);
+    const foreigner = computeValidRrn('880715', 5);
     expect(isValidKoreanRrn(citizen)).toBe(true);
     expect(isValidKoreanRrn(foreigner)).toBe(true);
     // Invalid last digit
@@ -46,7 +28,7 @@ describe('PII Checksum Validators', () => {
   });
 
   it('validates Korean Business Registration Numbers (NTS weight checksum)', () => {
-    const valid = makeValidBizNo('220816251');
+    const valid = computeValidBizNo('220816251');
     expect(isValidKoreanBizNo(valid)).toBe(true);
     const wrong = `${valid.slice(0, -1)}${(Number(valid.slice(-1)) + 1) % 10}`;
     expect(isValidKoreanBizNo(wrong)).toBe(false);
@@ -87,8 +69,8 @@ describe('detectPiiInText', () => {
   ]);
 
   it('detects all Korean, global, and secret categories without leaking raw values in preview', () => {
-    const rrn = makeValidRrn('900101', 1);
-    const biz = makeValidBizNo('220816251');
+    const rrn = computeValidRrn('900101', 1);
+    const biz = computeValidBizNo('220816251');
     const line = [
       `RRN ${rrn}`,
       `BIZ ${biz}`,

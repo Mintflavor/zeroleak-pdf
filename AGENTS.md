@@ -31,6 +31,10 @@ npm run check:launch
 
 배포 ZIP 갱신이 필요하면 `npm run package` 또는 `npm run release:prepare`를 사용한다.
 
+### 코드베이스 인덱스 및 아키텍처 경계 메모
+- 본 Git 저장소는 `codebase-memory-mcp`(`index_repository`, `get_architecture`, `manage_adr`)로 구조·의존성·ADR을 추적한다.
+- `src/lib/pdfRedactor.ts`의 `verifyRedactedPdf` 내부 `await import('./pdfEngine')` 지연 임포트는 Node Vitest 환경(`vitest.config.ts`)에서 `pdfjs-dist` 브라우저 워커(`?url`) 초기화를 격리하기 위한 의도적 경계이므로 정적 임포트로 변경하지 않는다.
+
 ## 3. 자동화 금지 경계 (사용자 직접 승인·수행 필수)
 
 - `privacy.html` / `terms.html`의 `[REPLACE BEFORE LAUNCH]` 운영자 실명·사업자번호·이메일을 임의의 개인정보로 치환하지 않는다(사용자가 명시적으로 값을 제공한 경우에만 반영).

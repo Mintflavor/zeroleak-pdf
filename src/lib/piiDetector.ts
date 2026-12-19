@@ -47,7 +47,8 @@ export function isValidKoreanRrn(rawDigits: string): boolean {
 
   // Post-October 2020 births (2000s gender 3,4,7,8 with YYMM >= 2010) use random trailing digits
   const yymm = Number(digits.slice(0, 4));
-  if ((gender === 3 || gender === 4 || gender === 7 || gender === 8) && yy >= 20 && yy <= 26 && yymm >= 2010) {
+  const currentYy = new Date().getUTCFullYear() % 100;
+  if ((gender === 3 || gender === 4 || gender === 7 || gender === 8) && yy >= 20 && yy <= currentYy && yymm >= 2010) {
     return true;
   }
 

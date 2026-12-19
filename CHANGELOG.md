@@ -2,6 +2,16 @@
 
 All notable changes to **ZeroLeak PDF** will be documented in this file.
 
+## [1.0.1] - 2026-12-19
+
+### Changed & Refactored
+- **Workspace Projectization**: Migrated the clean ZeroLeak PDF source into `c:\Users\Administrator\Documents\MoneyMoneyMoney`, initialized Git (`main`), added explicit `vitest` devDependency, `.vscode/*` configuration, and updated `launch-kit/LAUNCH_PLAYBOOK_KR.md` paths.
+- **Workspace UI Decomposition**: Split monolithic `src/components/RedactionWorkspace.tsx` into modular subcomponents under `src/components/workspace/` (`WorkspaceLeftSidebar.tsx`, `WorkspaceStage.tsx`, `WorkspaceRightSidebar.tsx`) and consolidated duplicate category toggle markup.
+- **StrictMode Undo/Redo Fix**: Replaced nested `setState` history updates in `src/App.tsx` with pure atomic transitions in `src/lib/redactionHistory.ts` (`tests/redactionHistory.test.ts`).
+- **Performance & Lifecycle Hygiene**: Eliminated double-decoding of the first PDF in `handleFilesSelected`, added unmount cleanup for `activePdfDoc`, and shared `VERIFICATION_DISCLAIMER` / `buildVerificationJsonPayload` and `computeValidRrn` / `computeValidBizNo` helpers across runtime and tests.
+- **Checksums & Tooling**: Replaced hardcoded `2026` year cap in `isValidKoreanRrn` with UTC current year and added `.jpg`/`.png`/`.webp`/`.woff2` MIME types to `scripts/verify-browser.mjs`.
+- **Codebase Graph & ADR**: Indexed project and persisted architectural decisions via `codebase-memory-mcp`.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

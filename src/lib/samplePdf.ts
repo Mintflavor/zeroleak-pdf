@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
-function computeValidRrn(prefix6: string, genderDigit: number): string {
-  const base12 = `${prefix6}${genderDigit}23456`;
+export function computeValidRrn(prefix6: string, genderDigit: number, mid5 = '23456'): string {
+  const base12 = `${prefix6}${genderDigit}${mid5}`;
   const weights = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5];
   let sum = 0;
   for (let i = 0; i < 12; i += 1) {
@@ -9,10 +9,10 @@ function computeValidRrn(prefix6: string, genderDigit: number): string {
   }
   const base = genderDigit >= 5 ? 13 : 11;
   const check = (base - (sum % 11)) % 10;
-  return `${prefix6}-${genderDigit}23456${check}`;
+  return `${prefix6}-${genderDigit}${mid5}${check}`;
 }
 
-function computeValidBizNo(prefix9: string): string {
+export function computeValidBizNo(prefix9: string): string {
   const weights = [1, 3, 7, 1, 3, 7, 1, 3, 5];
   let sum = 0;
   for (let i = 0; i < 9; i += 1) {

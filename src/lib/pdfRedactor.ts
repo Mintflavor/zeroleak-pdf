@@ -301,6 +301,18 @@ export async function buildAuditCertificatePdf(
   return doc.save();
 }
 
+export const VERIFICATION_DISCLAIMER =
+  'Automated local technical verification only; not legal advice or regulatory certification. User must visually review exported pages before distribution.';
+
+export function buildVerificationJsonPayload(
+  report: VerificationReport,
+): VerificationReport & { disclaimer: string } {
+  return {
+    ...report,
+    disclaimer: VERIFICATION_DISCLAIMER,
+  };
+}
+
 export async function buildBatchZip(
   files: Array<{ name: string; bytes: Uint8Array; reportJson: string }>,
 ): Promise<Uint8Array> {

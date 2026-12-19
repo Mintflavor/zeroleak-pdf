@@ -14,9 +14,17 @@ import { extractMetadata, extractPageTextItems, loadPdfDocument } from './lib/pd
 import {
   buildAuditCertificatePdf,
   buildBatchZip,
+  buildVerificationJsonPayload,
   burnAndRebuildPdf,
   verifyRedactedPdf,
 } from './lib/pdfRedactor';
+import {
+  createHistoryState,
+  pushHistorySnapshot,
+  redoHistory,
+  undoHistory,
+  type RedactionHistoryState,
+} from './lib/redactionHistory';
 import { generateConfidentialSamplePdf } from './lib/samplePdf';
 import { mapTextItemsToBoxes } from './lib/textMapper';
 import type {
@@ -58,6 +66,10 @@ interface CachedPageText {
   items: RawTextItem[];
   pageWidth: number;
   pageHeight: number;
+}
+
+function withPdfSuffix(fileName: string, suffix: string): string {
+  return fileName.replace(/\.pdf$/i, '') + suffix;
 }
 
 function triggerFileDownload(bytes: Uint8Array, fileName: string, mimeType: string): void {
@@ -130,9 +142,10 @@ export function App() {
   const [activeFileName, setActiveFileName] = useState('');
   const [activeMetadata, setActiveMetadata] = useState<PdfMetadataInfo | null>(null);
 
-  const [boxesByPage, setBoxesByPage] = useState<Record<number, RedactionBox[]>>({});
-  const [historyPast, setHistoryPast] = useState<Array<Record<number, RedactionBox[]>>>([]);
-  const [historyFuture, setHistoryFuture] = useState<Array<Record<number, RedactionBox[]>>>([]);
+  const [history, setHistory] = useState<RedactionHistoryState>(() => createHistoryState());
+  const boxesByPage = history.present;
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
 
   const [enabledCategories, setEnabledCategories] = useState<Set<PiiCategory>>(
     () => new Set(DEFAULT_CATEGORIES),
@@ -159,7 +172,18 @@ export function App() {
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const lastExportBytesRef = useRef<Uint8Array | null>(null);
   const pageTextCacheRef = useRef<Record<number, CachedPageText>>({});
+  const activePdfDocRef = useRef<PDFDocumentProxy | null>(null);
   const queryBootHandledRef = useRef(false);
+
+  useEffect(() => {
+    activePdfDocRef.current = activePdfDoc;
+  }, [activePdfDoc]);
+
+  useEffect(() => {
+    return () => {
+      void activePdfDocRef.current?.destroy().catch(() => {});
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -167,12 +191,7 @@ export function App() {
 
   const commitBoxesUpdate = useCallback(
     (updater: (prev: Record<number, RedactionBox[]>) => Record<number, RedactionBox[]>) => {
-      setBoxesByPage((prev) => {
-        const next = updater(prev);
-        setHistoryPast((h) => [...h.slice(-24), prev]);
-        setHistoryFuture([]);
-        return next;
-      });
+      setHistory((prev) => pushHistorySnapshot(prev, updater));
     },
     [],
   );
@@ -204,17 +223,15 @@ export function App() {
           status: 'ready',
         };
 
-        if (activePdfDoc) {
-          await activePdfDoc.destroy().catch(() => {});
+        if (activePdfDocRef.current) {
+          await activePdfDocRef.current.destroy().catch(() => {});
         }
 
         pageTextCacheRef.current = textCache;
         setActivePdfDoc(doc);
         setActiveFileName(fileName);
         setActiveMetadata(metadata);
-        setBoxesByPage(detectedBoxes);
-        setHistoryPast([]);
-        setHistoryFuture([]);
+        setHistory(createHistoryState(detectedBoxes));
         setActiveBatchId(itemId);
         setBatchQueue((prev) => (appendToBatch ? [...prev, newItem] : [newItem]));
       } catch (err) {
@@ -224,15 +241,19 @@ export function App() {
         setIsLoadingDoc(false);
       }
     },
-    [activePdfDoc],
+    [],
   );
 
   const handleFilesSelected = async (files: File[], append = false) => {
+    if (files.length === 0) return;
     setIsLoadingDoc(true);
     setLoadError(null);
+    let firstDoc: PDFDocumentProxy | null = null;
+    let firstTextCache: Record<number, CachedPageText> | null = null;
     try {
       const parsedItems: BatchFileItem[] = [];
-      for (const file of files) {
+      for (let i = 0; i < files.length; i += 1) {
+        const file = files[i];
         const buf = await file.arrayBuffer();
         const bytes = new Uint8Array(buf);
         const doc = await loadPdfDocument(bytes);
@@ -248,27 +269,31 @@ export function App() {
           boxesByPage: detected,
           status: 'ready',
         });
-        await doc.destroy().catch(() => {});
+        if (i === 0) {
+          firstDoc = doc;
+          firstTextCache = textCache;
+        } else {
+          await doc.destroy().catch(() => {});
+        }
       }
 
-      if (parsedItems.length > 0) {
+      if (parsedItems.length > 0 && firstDoc && firstTextCache) {
         const target = parsedItems[0];
-        const nextDoc = await loadPdfDocument(target.bytes);
-        const textCache = await scanAllPagesText(nextDoc);
-        if (activePdfDoc) {
-          await activePdfDoc.destroy().catch(() => {});
+        if (activePdfDocRef.current) {
+          await activePdfDocRef.current.destroy().catch(() => {});
         }
-        pageTextCacheRef.current = textCache;
-        setActivePdfDoc(nextDoc);
+        pageTextCacheRef.current = firstTextCache;
+        setActivePdfDoc(firstDoc);
         setActiveFileName(target.fileName);
         setActiveMetadata(target.metadata);
-        setBoxesByPage(target.boxesByPage);
-        setHistoryPast([]);
-        setHistoryFuture([]);
+        setHistory(createHistoryState(target.boxesByPage));
         setActiveBatchId(target.id);
         setBatchQueue((prev) => (append ? [...prev, ...parsedItems] : parsedItems));
       }
     } catch (err) {
+      if (firstDoc) {
+        await firstDoc.destroy().catch(() => {});
+      }
       const msg = err instanceof Error ? err.message : 'Failed to open PDF';
       setLoadError(msg);
     } finally {
@@ -323,10 +348,8 @@ export function App() {
       setActivePdfDoc(nextDoc);
       setActiveFileName(item.fileName);
       setActiveMetadata(item.metadata);
-      setBoxesByPage(item.boxesByPage);
+      setHistory(createHistoryState(item.boxesByPage));
       setActiveBatchId(item.id);
-      setHistoryPast([]);
-      setHistoryFuture([]);
     } finally {
       setIsLoadingDoc(false);
     }
@@ -340,11 +363,9 @@ export function App() {
     setActivePdfDoc(null);
     setActiveFileName('');
     setActiveMetadata(null);
-    setBoxesByPage({});
+    setHistory(createHistoryState());
     setBatchQueue([]);
     setActiveBatchId('');
-    setHistoryPast([]);
-    setHistoryFuture([]);
   };
 
   const rescanWithRules = (nextCats: Set<PiiCategory>, nextRules: CustomRule[]) => {
@@ -471,19 +492,11 @@ export function App() {
   };
 
   const handleUndo = () => {
-    if (historyPast.length === 0) return;
-    const previous = historyPast[historyPast.length - 1];
-    setHistoryPast((h) => h.slice(0, -1));
-    setHistoryFuture((f) => [boxesByPage, ...f]);
-    setBoxesByPage(previous);
+    setHistory((prev) => undoHistory(prev));
   };
 
   const handleRedo = () => {
-    if (historyFuture.length === 0) return;
-    const next = historyFuture[0];
-    setHistoryFuture((f) => f.slice(1));
-    setHistoryPast((h) => [...h, boxesByPage]);
-    setBoxesByPage(next);
+    setHistory((prev) => redoHistory(prev));
   };
 
   const handleBurnAndExport = async () => {
@@ -518,7 +531,7 @@ export function App() {
       setVerificationReport(report);
       setIsVerifyModalOpen(true);
 
-      const cleanName = activeFileName.replace(/\.pdf$/i, '') + '-redacted.pdf';
+      const cleanName = withPdfSuffix(activeFileName, '-redacted.pdf');
       triggerFileDownload(result.bytes, cleanName, 'application/pdf');
     } finally {
       setIsExporting(false);
@@ -558,15 +571,7 @@ export function App() {
           zipEntries.push({
             name: item.fileName,
             bytes: res.bytes,
-            reportJson: JSON.stringify(
-              {
-                ...rep,
-                disclaimer:
-                  'Automated local technical verification only; not legal advice or regulatory certification. User must visually review exported pages before distribution.',
-              },
-              null,
-              2,
-            ),
+            reportJson: JSON.stringify(buildVerificationJsonPayload(rep), null, 2),
           });
         } finally {
           await doc.destroy().catch(() => {});
@@ -587,25 +592,21 @@ export function App() {
       activeMetadata,
       activeFileName,
     );
-    const certName = activeFileName.replace(/\.pdf$/i, '') + '-compliance-certificate.pdf';
+    const certName = withPdfSuffix(activeFileName, '-compliance-certificate.pdf');
     triggerFileDownload(certBytes, certName, 'application/pdf');
   };
 
   const handleDownloadAuditJson = () => {
     if (!verificationReport) return;
-    const payload = {
-      ...verificationReport,
-      disclaimer:
-        'Automated local technical verification only; not legal advice or regulatory certification. User must visually review exported pages before distribution.',
-    };
+    const payload = buildVerificationJsonPayload(verificationReport);
     const jsonBytes = new TextEncoder().encode(JSON.stringify(payload, null, 2));
-    const jsonName = activeFileName.replace(/\.pdf$/i, '') + '-audit-report.json';
+    const jsonName = withPdfSuffix(activeFileName, '-audit-report.json');
     triggerFileDownload(jsonBytes, jsonName, 'application/json');
   };
 
   const handleRedownloadPdf = () => {
     if (!lastExportBytesRef.current) return;
-    const cleanName = activeFileName.replace(/\.pdf$/i, '') + '-redacted.pdf';
+    const cleanName = withPdfSuffix(activeFileName, '-redacted.pdf');
     triggerFileDownload(lastExportBytesRef.current, cleanName, 'application/pdf');
   };
 
@@ -639,8 +640,8 @@ export function App() {
           leftTab={leftTab}
           batchQueue={batchQueue}
           activeBatchId={activeBatchId}
-          canUndo={historyPast.length > 0}
-          canRedo={historyFuture.length > 0}
+          canUndo={canUndo}
+          canRedo={canRedo}
           isExporting={isExporting}
           exportProgress={exportProgress}
           onChangeLeftTab={setLeftTab}
