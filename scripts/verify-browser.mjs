@@ -180,6 +180,10 @@ async function run() {
   if (!existsSync(distDir)) {
     throw new Error('dist/ not found. Run npm run build first.');
   }
+  const landingIndexPath = join(distDir, 'index.html');
+  const hasLandingGa4 =
+    existsSync(landingIndexPath) &&
+    readFileSync(landingIndexPath, 'utf8').includes('https://www.googletagmanager.com/gtag/js?id=');
   mkdirSync(screenshotDir, { recursive: true });
 
   const cdpPort = 9229;
@@ -258,6 +262,18 @@ async function run() {
       throw new Error(`Expected landing CTA (${landingCtaSelector}) not found on ${basePath}`);
     }
 
+    const isAllowedLandingGa4 = (u) => {
+      if (!hasLandingGa4) return false;
+      try {
+        const { hostname } = new URL(u);
+        return /(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com)$/.test(
+          hostname,
+        );
+      } catch {
+        return false;
+      }
+    };
+
     const landingExternal = requestedUrls.filter(
       (u) =>
         !u.startsWith(originUrl) &&
@@ -265,7 +281,8 @@ async function run() {
         !u.startsWith('data:') &&
         u !== 'about:blank' &&
         !u.startsWith('https://fonts.googleapis.com/') &&
-        !u.startsWith('https://fonts.gstatic.com/'),
+        !u.startsWith('https://fonts.gstatic.com/') &&
+        !isAllowedLandingGa4(u),
     );
     if (landingExternal.length > 0) {
       throw new Error(`Unexpected external requests on ${basePath}: ${landingExternal.join(', ')}`);

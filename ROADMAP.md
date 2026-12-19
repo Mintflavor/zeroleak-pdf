@@ -5,8 +5,8 @@
 - [x] 무료 3페이지·150 DPI 제한 유지 + Pro 요금제 `Coming Soon / 출시 준비 중` 전환 (`billingPaused: true`)
 - [x] 스튜디오 경로(`/studio/`, `/ko/`, `/metadata-stripper/`) `<meta>` CSP `connect-src 'self'` 무통신 잠금
 - [x] `privacy.html` / `terms.html` 공개 베타·GitHub Issues 문의 창구 정비 (`[REPLACE BEFORE LAUNCH]` 제거)
-- [ ] Public GitHub 저장소 생성, `main` 푸시 및 GitHub Actions → GitHub Pages 실배포
-- [ ] 메인 랜딩(`/`) 한정 GA4 측정 ID 연결 및 Google Search Console 소유권 인증 · `sitemap.xml` 제출
+- [x] Public GitHub 저장소 생성, `main` 푸시 및 GitHub Actions → GitHub Pages 실배포
+- [x] 메인 랜딩(`/`) 한정 GA4 측정 ID 연결 및 Google Search Console 소유권 인증 · `sitemap.xml` 제출
 
 ## Phase 2. 베타 트래픽 측정 & 검색엔진 확장
 - [ ] **Naver Search Advisor** 사이트 등록 및 `/ko/` 색인 요청

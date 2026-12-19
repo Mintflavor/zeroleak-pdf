@@ -26,9 +26,9 @@ const githubRepoUrl = (
 const githubIssuesUrl = (
   process.env.VITE_GITHUB_ISSUES_URL || `${githubRepoUrl.replace(/\/$/, '')}/issues`
 ).trim();
-const rawGa4 = (process.env.VITE_GA4_MEASUREMENT_ID || '').trim();
+const rawGa4 = (process.env.VITE_GA4_MEASUREMENT_ID || 'G-ZBGSQK92H8').trim();
 const ga4Id = /^G-[A-Z0-9]+$/i.test(rawGa4) ? rawGa4.toUpperCase() : '';
-const gscToken = (process.env.VITE_GSC_VERIFICATION || '')
+const gscToken = (process.env.VITE_GSC_VERIFICATION || '1rPpMdpYM--sPQUXBWkubDg5Vfjq08P1p7gsqjMDIRc')
   .trim()
   .replace(/[^A-Za-z0-9_-]/g, '');
 
@@ -101,10 +101,16 @@ function buildCspContent(routeKind: 'landing' | 'studio' | 'legal' | 'proof', ga
 
   if (ga4InitHash) {
     scriptSrc.push('https://www.googletagmanager.com', `'sha256-${ga4InitHash}'`);
-    imgSrc.push('https://www.google-analytics.com', 'https://*.google-analytics.com', 'https://*.googletagmanager.com');
+    imgSrc.push(
+      'https://www.google-analytics.com',
+      'https://*.google-analytics.com',
+      'https://analytics.google.com',
+      'https://*.googletagmanager.com',
+    );
     connectSrc.push(
       'https://www.google-analytics.com',
       'https://*.google-analytics.com',
+      'https://analytics.google.com',
       'https://*.analytics.google.com',
       'https://*.googletagmanager.com',
     );

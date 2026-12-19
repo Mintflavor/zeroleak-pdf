@@ -63,7 +63,7 @@ export const MONETIZATION_CONFIG: MonetizationConfig = {
   githubRepoUrl: env.VITE_GITHUB_REPO_URL || 'https://github.com/Mintflavor/zeroleak-pdf',
   githubIssuesUrl:
     env.VITE_GITHUB_ISSUES_URL || 'https://github.com/Mintflavor/zeroleak-pdf/issues',
-  ga4MeasurementId: env.VITE_GA4_MEASUREMENT_ID || '',
+  ga4MeasurementId: env.VITE_GA4_MEASUREMENT_ID || 'G-ZBGSQK92H8',
   checkoutUrlLifetime: 'https://buy.polar.sh/polar_cl_QxcMXwa2l3suy0DMniWpO77mOSfYb6v7Aq5v03BzGzw',
   checkoutUrlMonthly: 'https://buy.polar.sh/polar_cl_6AXZXc3RbljhEL3varvqT6WSlNU0OorIs52ys3EpoHg',
   polarOrganizationId: '7eb38290-5c89-4bb8-876c-2facab2b42d6',
