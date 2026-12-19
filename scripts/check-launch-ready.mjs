@@ -17,7 +17,7 @@ function readText(relPath) {
   return existsSync(full) ? readFileSync(full, 'utf8') : null;
 }
 
-// 1. Check legal placeholders ([REPLACE BEFORE LAUNCH])
+// 1. Check legal placeholders ([REPLACE BEFORE LAUNCH]) in source HTML
 const legalFiles = ['privacy.html', 'terms.html', 'licenses.html'];
 const placeholderHits = [];
 for (const rel of legalFiles) {
@@ -43,7 +43,7 @@ if (placeholderHits.length > 0) {
   record('PASS', 'Operator identity & contact placeholders', 'No [REPLACE BEFORE LAUNCH] markers remain.');
 }
 
-// 2. Check Polar.sh monetization config
+// 2. Check monetization / Public Beta configuration
 const monetizationRaw = readText('src/config/monetization.ts') || '';
 const extract = (key) => {
   const m = monetizationRaw.match(new RegExp(`${key}:\\s*('([^']*)'|true|false)`));
@@ -52,7 +52,10 @@ const extract = (key) => {
 };
 
 const provider = extract('provider');
-const siteUrl = extract('siteUrl').replace(/\/$/, '');
+const billingPaused = extract('billingPaused');
+const envSiteUrl = (process.env.VITE_SITE_URL || '').trim().replace(/\/$/, '');
+const fallbackSiteMatch = monetizationRaw.match(/siteUrl:\s*\(env\.VITE_SITE_URL\s*\|\|\s*'([^']+)'\)/);
+const siteUrl = (envSiteUrl || extract('siteUrl') || fallbackSiteMatch?.[1] || '').replace(/\/$/, '');
 const checkoutLifetime = extract('checkoutUrlLifetime');
 const checkoutMonthly = extract('checkoutUrlMonthly');
 const orgId = extract('polarOrganizationId');
@@ -61,7 +64,13 @@ const benMonthly = extract('polarBenefitIdMonthly');
 const useSandbox = extract('polarUseSandbox');
 const adsenseId = extract('adsenseClientId');
 
-if (
+if (billingPaused === 'true') {
+  record(
+    'PASS',
+    'Monetization / Beta mode',
+    `Public Beta mode (billingPaused=true; free 3-page tier active, Pro Coming Soon, siteUrl=${siteUrl}).`,
+  );
+} else if (
   provider === 'polar' &&
   checkoutLifetime.startsWith('https://') &&
   checkoutMonthly.startsWith('https://') &&
@@ -79,53 +88,9 @@ if (
   );
 }
 
-// 3. Domain consistency check
-const domainTargets = [
-  'public/sitemap.xml',
-  'public/robots.txt',
-  'ko/index.html',
-  'metadata-stripper/index.html',
-  'privacy-proof/index.html',
-];
-const mismatchedDomains = [];
-for (const rel of domainTargets) {
-  const txt = readText(rel) || '';
-  if (siteUrl && !txt.includes(siteUrl)) {
-    mismatchedDomains.push(rel);
-  }
-}
-if (mismatchedDomains.length > 0) {
-  record(
-    'WARN',
-    'Domain consistency',
-    `Files missing siteUrl (${siteUrl}): ${mismatchedDomains.join(', ')}`,
-  );
-} else {
-  record('PASS', 'Domain consistency', `All SEO/sitemap files reference ${siteUrl}.`);
-}
-
-// 4. CSP parity & AdSense guard
-const headersTxt = readText('public/_headers') || '';
-const vercelTxt = readText('vercel.json') || '';
-const expectedConnect = "connect-src 'self' https://api.polar.sh;";
-if (headersTxt.includes(expectedConnect) && vercelTxt.includes(expectedConnect)) {
-  record('PASS', 'Strict CSP connect-src parity', 'Both public/_headers and vercel.json restrict connect-src to self + api.polar.sh.');
-} else {
-  record('WARN', 'Strict CSP connect-src parity', 'Check connect-src alignment between public/_headers and vercel.json.');
-}
-
-if (adsenseId) {
-  record(
-    'WARN',
-    'AdSense privacy/CMP check',
-    'adsenseClientId is set. Confirm privacy.html, CSP headers, and CMP consent banner are updated before launch.',
-  );
-} else {
-  record('PASS', 'AdSense privacy/CMP check', 'AdSense disabled (0 third-party ad trackers).');
-}
-
-// 5. Required dist/ routes
+// 3. Built dist/ verification
 const requiredDistFiles = [
+  'dist/.nojekyll',
   'dist/index.html',
   'dist/studio/index.html',
   'dist/ko/index.html',
@@ -142,7 +107,97 @@ const missingDist = requiredDistFiles.filter((rel) => !existsSync(join(rootDir, 
 if (missingDist.length > 0) {
   record('BLOCKER', 'Production build artifacts (dist/)', `Missing: ${missingDist.join(', ')} (run npm run build).`);
 } else {
-  record('PASS', 'Production build artifacts (dist/)', `All ${requiredDistFiles.length} required routes and headers present.`);
+  record('PASS', 'Production build artifacts (dist/)', `All ${requiredDistFiles.length} required routes, .nojekyll, and manifests present.`);
+}
+
+// 4. Domain consistency & unresolved build template tokens in dist/
+const distDomainTargets = [
+  'dist/sitemap.xml',
+  'dist/robots.txt',
+  'dist/index.html',
+  'dist/studio/index.html',
+  'dist/ko/index.html',
+  'dist/metadata-stripper/index.html',
+  'dist/privacy-proof/index.html',
+];
+const mismatchedDomains = [];
+for (const rel of distDomainTargets) {
+  const txt = readText(rel);
+  if (txt !== null && siteUrl && !txt.includes(siteUrl)) {
+    mismatchedDomains.push(rel);
+  }
+}
+if (mismatchedDomains.length > 0) {
+  record(
+    'BLOCKER',
+    'Built domain consistency',
+    `Built files missing siteUrl (${siteUrl}): ${mismatchedDomains.join(', ')}`,
+  );
+} else {
+  record('PASS', 'Built domain consistency', `All built SEO/sitemap files reference ${siteUrl}.`);
+}
+
+const htmlOutputs = [
+  'dist/index.html',
+  'dist/studio/index.html',
+  'dist/ko/index.html',
+  'dist/metadata-stripper/index.html',
+  'dist/privacy-proof/index.html',
+  'dist/privacy.html',
+  'dist/terms.html',
+  'dist/licenses.html',
+];
+const unresolvedTokens = [];
+for (const rel of htmlOutputs) {
+  const txt = readText(rel) || '';
+  if (
+    txt.includes('__SITE_URL__') ||
+    txt.includes('__GITHUB_REPO_URL__') ||
+    txt.includes('__GITHUB_ISSUES_URL__') ||
+    txt.includes('__CSP_META__') ||
+    txt.includes('__GSC_META__') ||
+    txt.includes('__GA4_HEAD__')
+  ) {
+    unresolvedTokens.push(rel);
+  }
+}
+if (unresolvedTokens.length > 0) {
+  record('BLOCKER', 'HTML template token resolution', `Unresolved tokens in: ${unresolvedTokens.join(', ')}`);
+} else {
+  record('PASS', 'HTML template token resolution', 'All build-time placeholders resolved cleanly.');
+}
+
+// 5. Studio <meta> CSP enforcement & AdSense guard
+const studioHtml = readText('dist/studio/index.html') || '';
+const koHtml = readText('dist/ko/index.html') || '';
+const hasStudioMetaCsp =
+  studioHtml.includes('http-equiv="Content-Security-Policy"') &&
+  studioHtml.includes("connect-src 'self'") &&
+  koHtml.includes('http-equiv="Content-Security-Policy"') &&
+  koHtml.includes("connect-src 'self'");
+
+if (hasStudioMetaCsp) {
+  record(
+    'PASS',
+    'Studio <meta> CSP zero-upload lock',
+    "Built /studio/ and /ko/ enforce <meta http-equiv=\"Content-Security-Policy\"> with connect-src 'self'.",
+  );
+} else {
+  record(
+    'BLOCKER',
+    'Studio <meta> CSP zero-upload lock',
+    "Built dist/studio/index.html or dist/ko/index.html missing <meta> CSP connect-src 'self'.",
+  );
+}
+
+if (adsenseId) {
+  record(
+    'WARN',
+    'AdSense privacy/CMP check',
+    'adsenseClientId is set. Confirm privacy.html, CSP headers, and CMP consent banner are updated before launch.',
+  );
+} else {
+  record('PASS', 'AdSense privacy/CMP check', 'AdSense disabled (0 third-party ad trackers).');
 }
 
 // 6. Print report

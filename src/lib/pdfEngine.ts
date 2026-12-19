@@ -2,6 +2,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist/types/src/display/api';
 import type { PdfMetadataInfo, RawTextItem } from '../types/redaction';
+import { appPath } from './routes';
 
 if (typeof window !== 'undefined') {
   pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
@@ -12,11 +13,11 @@ const activeRenderTasks = new WeakMap<HTMLCanvasElement, RenderTask>();
 export async function loadPdfDocument(bytes: Uint8Array): Promise<PDFDocumentProxy> {
   const task = pdfjsLib.getDocument({
     data: bytes.slice(),
-    cMapUrl: '/pdfjs/cmaps/',
+    cMapUrl: appPath('pdfjs/cmaps/'),
     cMapPacked: true,
-    standardFontDataUrl: '/pdfjs/standard_fonts/',
-    wasmUrl: '/pdfjs/wasm/',
-    iccUrl: '/pdfjs/iccs/',
+    standardFontDataUrl: appPath('pdfjs/standard_fonts/'),
+    wasmUrl: appPath('pdfjs/wasm/'),
+    iccUrl: appPath('pdfjs/iccs/'),
   });
   return task.promise;
 }

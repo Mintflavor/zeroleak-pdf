@@ -1,16 +1,17 @@
-const CACHE_NAME = 'zeroleak-pdf-v3';
+const CACHE_NAME = 'zeroleak-pdf-v4';
+const BASE_PATH = new URL('./', self.location.href).pathname;
 const CORE_SHELL = [
-  '/',
-  '/studio/',
-  '/ko/',
-  '/metadata-stripper/',
-  '/privacy-proof/',
-  '/privacy.html',
-  '/terms.html',
-  '/licenses.html',
-  '/favicon.svg',
-  '/manifest.webmanifest',
-];
+  '',
+  'studio/',
+  'ko/',
+  'metadata-stripper/',
+  'privacy-proof/',
+  'privacy.html',
+  'terms.html',
+  'licenses.html',
+  'favicon.svg',
+  'manifest.webmanifest',
+].map((rel) => `${BASE_PATH}${rel}`);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -34,7 +35,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/_app/') || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/pdfjs/')) {
+  if (
+    url.pathname.startsWith(`${BASE_PATH}_app/`) ||
+    url.pathname.startsWith(`${BASE_PATH}assets/`) ||
+    url.pathname.startsWith(`${BASE_PATH}pdfjs/`)
+  ) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;

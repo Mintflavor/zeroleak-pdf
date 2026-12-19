@@ -9,6 +9,7 @@ export interface TranslationBundle {
     openMetadata: string;
     privacyProof: string;
     pricingPro: string;
+    pricingComingSoon: string;
     proActiveBadge: string;
     exportBtn: string;
     switchLangLabel: string;
@@ -135,6 +136,12 @@ export interface TranslationBundle {
     features: Array<{ label: string; free: string; pro: string }>;
     legalNotice: string;
     checkoutNotConfigured: string;
+    comingSoonBadge: string;
+    comingSoonBanner: string;
+    comingSoonCta: string;
+    comingSoonFeedback: string;
+    comingSoonLicenseNote: string;
+    betaLegalNotice: string;
     activateTitle: string;
     activatePlaceholder: string;
     activateBtn: string;
@@ -182,6 +189,7 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       openMetadata: 'Metadata Stripper',
       privacyProof: 'Privacy Proof',
       pricingPro: 'Upgrade Pro',
+      pricingComingSoon: 'Pro (Soon)',
       proActiveBadge: 'Pro License Active',
       exportBtn: 'Burn & Export PDF',
       switchLangLabel: '한국어',
@@ -339,6 +347,15 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
         'Billed in USD via Polar.sh (Merchant of Record); VAT/sales tax calculated at checkout. Monthly plans auto-renew until canceled anytime. 14-day refund policy applies.',
       checkoutNotConfigured:
         'Checkout URL is not configured yet. Store owner: paste your Polar.sh Checkout Link and Organization ID in src/config/monetization.ts.',
+      comingSoonBadge: 'PUBLIC BETA · COMING SOON',
+      comingSoonBanner:
+        'ZeroLeak PDF is currently in public beta. Free local redaction (up to 3 pages, 150 DPI) works immediately without an account. Paid Pro plans are coming soon.',
+      comingSoonCta: 'Coming Soon',
+      comingSoonFeedback: 'Request features or report bugs on GitHub Issues',
+      comingSoonLicenseNote:
+        'License key activation is paused during public beta and will open when Pro launches.',
+      betaLegalNotice:
+        'No payments are collected during public beta. Future monetization (optional Pro plans or landing-page ads) will be announced with updated terms before activation.',
       activateTitle: 'Already have a license key?',
       activatePlaceholder: 'Enter Polar license key',
       activateBtn: 'Activate Pro',
@@ -395,8 +412,8 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
           a: 'Auto-detection scans selectable text layers, while manual drag-to-redact boxes work on both text PDFs and scanned image PDFs—both are permanently pixel-burned on export.',
         },
         {
-          q: 'How does the $19 Lifetime license work?',
-          a: 'One payment gives you a Polar license key. Paste the key into this app to unlock unlimited pages, 300 DPI print quality, batch ZIP exports, and local verification reports.',
+          q: 'When will Pro features (unlimited pages & 300 DPI) be available?',
+          a: 'Pro plans ($19 Lifetime / $9 per month planned) are coming soon after the public beta. During beta, free local redaction up to 3 pages at 150 DPI works immediately with no sign-up.',
         },
       ],
       footerCopy: 'ZeroLeak PDF — Client-Side PDF Redaction & Metadata Sanitizer. All document processing stays on your device.',
@@ -420,6 +437,7 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       openMetadata: '메타데이터 제거',
       privacyProof: '보안 검증',
       pricingPro: 'Pro 업그레이드',
+      pricingComingSoon: 'Pro (준비 중)',
       proActiveBadge: 'Pro 라이선스 활성',
       exportBtn: '완전 소각 내보내기',
       switchLangLabel: 'English',
@@ -577,6 +595,15 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
         '결제는 해외 MoR(Polar.sh)을 통해 USD로 청구되며 부가세·세금은 결제창에 표시됩니다(원화 표기는 참고용). 월간 구독은 해지 전까지 자동 갱신되며 언제든 해지 가능, 14일 환불 정책 및 법정 청약철회권이 적용됩니다.',
       checkoutNotConfigured:
         '결제 링크가 아직 설정되지 않았습니다. 운영자는 src/config/monetization.ts에 Polar.sh 체크아웃 링크와 Organization ID를 입력하세요.',
+      comingSoonBadge: '공개 베타 · 출시 준비 중',
+      comingSoonBanner:
+        '현재 ZeroLeak PDF는 공개 베타 기간입니다. 무료 플랜(최대 3페이지 · 150 DPI)은 가입 없이 바로 사용할 수 있으며, Pro 유료 결제는 출시 준비 중입니다.',
+      comingSoonCta: '출시 준비 중',
+      comingSoonFeedback: '기능 제안 · 버그 제보 (GitHub Issues)',
+      comingSoonLicenseNote:
+        '공개 베타 기간에는 라이선스 키 활성화가 일시 비활성화되어 있으며 Pro 정식 출시 시 열립니다.',
+      betaLegalNotice:
+        '공개 베타 기간 중에는 결제가 청구되지 않습니다. 추후 유료 플랜 또는 광고 도입 시 사전에 약관을 갱신해 안내합니다.',
       activateTitle: '이미 라이선스 키가 있으신가요?',
       activatePlaceholder: 'Polar 라이선스 키 입력',
       activateBtn: 'Pro 활성화',
@@ -633,8 +660,8 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
           a: '네. 텍스트 PDF는 자동 탐지와 수동 드래그가 모두 동작하며, 스캔 이미지 PDF도 마우스로 영역을 드래그해 동일하게 픽셀 소각 처리할 수 있습니다.',
         },
         {
-          q: 'Pro 평생 라이선스는 어떻게 적용하나요?',
-          a: 'Polar에서 발급받은 라이선스 키를 상단 Pro 업그레이드 창의 활성화 입력란에 붙여넣으면 무제한 페이지, 일괄 처리, 300 DPI 출력이 즉시 열립니다.',
+          q: 'Pro 기능(무제한 페이지·300 DPI·일괄 ZIP)은 언제 열리나요?',
+          a: '현재는 공개 베타 기간으로 무료 플랜(최대 3페이지 · 150 DPI)을 가입 없이 바로 사용할 수 있으며, Pro 요금제는 출시 준비 중입니다.',
         },
       ],
       footerCopy: 'ZeroLeak PDF — 서버 업로드 없는 브라우저 로컬 PDF 마스킹 및 메타데이터 제거 도구.',

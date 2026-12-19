@@ -2,6 +2,14 @@
 
 All notable changes to **ZeroLeak PDF** will be documented in this file.
 
+## [1.1.0-beta.1] - 2026-12-19
+
+### Added & Changed
+- **GitHub Pages Subpath & Actions Deployment**: Added `src/lib/routes.ts` (`appPath`), base-aware `public/sw.js` (`zeroleak-pdf-v4`), `vite.config.ts` subpath HTML/manifest/sitemap/robots transform + `dist/.nojekyll`, and `.github/workflows/deploy-pages.yml` (`actions/configure-pages` + `actions/deploy-pages`).
+- **Route-Isolated `<meta>` CSP & Landing-Only Analytics Hooks**: Injected route-scoped `<meta http-equiv="Content-Security-Policy">` during production builds so `/studio/`, `/ko/`, and `/metadata-stripper/` enforce `connect-src 'self'`, while `/` alone optionally loads GA4 (`VITE_GA4_MEASUREMENT_ID`) and Google Search Console verification (`VITE_GSC_VERIFICATION`).
+- **Public Beta Coming Soon UX**: Added `billingPaused: true` in `src/config/monetization.ts` preserving Free tier limits (`3` pages, `150` DPI, `1` custom rule) while updating `Header`, `PricingModal`, `SeoContentSections`, and `index.html` to display Pro as Coming Soon.
+- **Beta Legal & Verification Tooling**: Updated `privacy.html` and `terms.html` for public beta + GitHub Issues contact, and expanded `scripts/verify-browser.mjs` and `scripts/check-launch-ready.mjs` to test subpath builds (`VITE_BASE_PATH`) strictly.
+
 ## [1.0.1] - 2026-12-19
 
 ### Changed & Refactored

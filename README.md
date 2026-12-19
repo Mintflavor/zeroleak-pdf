@@ -3,9 +3,9 @@
 100% 브라우저 로컬(WASM + Canvas)에서 동작하는 **무업로드 PDF 개인정보 픽셀 소각(Redaction) · 메타데이터 제거** 마이크로 SaaS입니다.
 
 - **서버 업로드 0 Bytes**: 문서 파싱·PII 탐지·픽셀 래스터화·재빌드·무결성 재검증이 모두 사용자 브라우저 RAM에서만 실행됩니다.
-- **고정 유지비 $0 아키텍처**: 정적 파일(Cloudflare Pages / Vercel Static) 배포 + Polar.sh MoR 클라이언트 라이선스 API(`https://api.polar.sh`) 구성.
+- **고정 유지비 $0 아키텍처**: 정적 파일(GitHub Pages / Cloudflare Pages) 배포 구성. 공개 베타 기간 중 무료 3페이지·150 DPI 플랜이 즉시 동작하며 유료 결제는 출시 준비 중(`billingPaused: true`)입니다.
 - **한·영 PII 자동 탐지**: 주민등록번호·사업자등록번호·한국 전화번호·미국 SSN·신용카드(Luhn)·IBAN·IPv4·API 키·이메일·사용자 정의 규칙.
-- **오프라인 PWA & 엄격한 CSP**: `public/_headers` / `vercel.json`에서 `connect-src 'self' https://api.polar.sh`로 외부 통신을 제한합니다.
+- **오프라인 PWA & 엄격한 CSP**: 스튜디오 경로(`/studio/`, `/ko/`, `/metadata-stripper/`)는 `<meta>` CSP `connect-src 'self'`로 외부 통신을 차단하며, 선택적 GA4 분석은 `/` 랜딩 페이지에만 격리됩니다.
 
 ---
 
@@ -30,7 +30,7 @@
 - **PDF Engine**: `pdfjs-dist` (WASM/CMaps/Standard Fonts 로컬 복사), `pdf-lib`, `jszip`
 - **Monetization (MoR)**: Polar.sh Hosted Checkout Links + Client License Keys API (`src/lib/license.ts`, `src/config/monetization.ts`)
 - **Testing & QA**: Vitest (`tests/`), Chrome DevTools Protocol E2E (`scripts/verify-browser.mjs`)
-- **Hosting Config**: Cloudflare Pages (`wrangler.toml`, `public/_headers`, `public/_redirects`), Vercel (`vercel.json`)
+- **Hosting & CI/CD**: GitHub Pages (`actions/deploy-pages`, `.github/workflows/deploy-pages.yml`, `.nojekyll`, subpath `VITE_BASE_PATH` + `<meta>` CSP), Cloudflare Pages (`wrangler.toml`, `public/_headers`), Vercel (`vercel.json`)
 
 ---
 
@@ -84,7 +84,7 @@ MoneyMoneyMoney/ (zeroleak-pdf)
 │   │   └── workspace/          # WorkspaceLeftSidebar, WorkspaceStage, WorkspaceRightSidebar
 │   ├── config/monetization.ts  # Polar.sh 결제 링크·Org/Benefit ID·플랜 제한 설정
 │   ├── i18n/translations.ts    # 영문/한국어 번역 번들
-│   ├── lib/                    # pdfEngine, piiDetector, textMapper, pdfRedactor, redactionHistory, license, samplePdf
+│   ├── lib/                    # pdfEngine, piiDetector, textMapper, pdfRedactor, redactionHistory, routes, license, samplePdf
 │   └── types/redaction.ts
 ├── scripts/
 │   ├── copy-pdfjs-assets.mjs   # pdfjs-dist WASM/CMap 복사

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Crown, Check, KeyRound, X, ExternalLink, Info } from 'lucide-react';
 import {
   MONETIZATION_CONFIG,
-  getCheckoutUrl,
-  isCheckoutConfigured,
+  getActiveCheckoutUrl,
+  isBillingAvailable,
 } from '../config/monetization';
 import type { TranslationBundle } from '../i18n/translations';
 import {
@@ -11,6 +11,7 @@ import {
   deactivateLicense,
   deactivatePolarActivation,
 } from '../lib/license';
+import { appPath } from '../lib/routes';
 import type { LicenseState } from '../types/redaction';
 
 interface PricingModalProps {
@@ -35,11 +36,13 @@ export function PricingModal({
 
   if (!isOpen) return null;
 
-  const lifetimeUrl = getCheckoutUrl('lifetime');
-  const monthlyUrl = getCheckoutUrl('monthly');
-  const checkoutReady = isCheckoutConfigured();
+  const billingPaused = MONETIZATION_CONFIG.billingPaused;
+  const lifetimeUrl = getActiveCheckoutUrl('lifetime');
+  const monthlyUrl = getActiveCheckoutUrl('monthly');
+  const checkoutReady = isBillingAvailable();
 
   const handleCheckoutClick = (url: string | null) => {
+    if (billingPaused) return;
     if (url) {
       window.open(url, '_blank', 'noopener,noreferrer');
     } else {
@@ -49,7 +52,7 @@ export function PricingModal({
 
   const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!keyInput.trim() || busy) return;
+    if (billingPaused || !keyInput.trim() || busy) return;
     setBusy(true);
     setStatusError(null);
     try {
@@ -86,6 +89,7 @@ export function PricingModal({
           <button
             type="button"
             onClick={onClose}
+            data-testid="close-pricing-btn"
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
             aria-label="Close"
           >
@@ -94,11 +98,32 @@ export function PricingModal({
         </div>
 
         <div className="p-6">
+          {billingPaused && (
+            <div
+              data-testid="beta-coming-soon-banner"
+              className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-950"
+            >
+              <span className="inline-block rounded-full bg-emerald-700 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white">
+                {t.pricing.comingSoonBadge}
+              </span>
+              <p className="mt-2 leading-relaxed">{t.pricing.comingSoonBanner}</p>
+              <a
+                href={MONETIZATION_CONFIG.githubIssuesUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1 font-semibold text-emerald-800 underline hover:text-emerald-950"
+              >
+                <span>{t.pricing.comingSoonFeedback}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          )}
+
           {/* Two Plan Cards */}
           <div className="grid gap-4 md:grid-cols-2">
             <div className="relative rounded-2xl border-2 border-amber-400 bg-amber-50/40 p-5">
               <span className="absolute -top-2.5 right-4 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-slate-950">
-                {t.pricing.bestValue}
+                {billingPaused ? t.pricing.comingSoonCta : t.pricing.bestValue}
               </span>
               <h3 className="text-base font-bold text-slate-900">{t.pricing.lifetimeTitle}</h3>
               <div className="mt-2 flex items-baseline gap-2">
@@ -112,11 +137,17 @@ export function PricingModal({
               <p className="mt-2 text-xs text-slate-600">{t.pricing.lifetimeDesc}</p>
               <button
                 type="button"
+                disabled={billingPaused}
+                aria-disabled={billingPaused}
                 onClick={() => handleCheckoutClick(lifetimeUrl)}
-                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800"
+                className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                  billingPaused
+                    ? 'cursor-not-allowed bg-slate-200 text-slate-600'
+                    : 'bg-slate-950 text-white hover:bg-slate-800'
+                }`}
               >
-                <span>{t.pricing.lifetimeCta}</span>
-                {checkoutReady && <ExternalLink className="h-3.5 w-3.5" />}
+                <span>{billingPaused ? t.pricing.comingSoonCta : t.pricing.lifetimeCta}</span>
+                {checkoutReady && !billingPaused && <ExternalLink className="h-3.5 w-3.5" />}
               </button>
             </div>
 
@@ -133,27 +164,33 @@ export function PricingModal({
               <p className="mt-2 text-xs text-slate-600">{t.pricing.monthlyDesc}</p>
               <button
                 type="button"
+                disabled={billingPaused}
+                aria-disabled={billingPaused}
                 onClick={() => handleCheckoutClick(monthlyUrl)}
-                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-900 transition hover:bg-slate-100"
+                className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
+                  billingPaused
+                    ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-500'
+                    : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-100'
+                }`}
               >
-                <span>{t.pricing.monthlyCta}</span>
-                {checkoutReady && <ExternalLink className="h-3.5 w-3.5" />}
+                <span>{billingPaused ? t.pricing.comingSoonCta : t.pricing.monthlyCta}</span>
+                {checkoutReady && !billingPaused && <ExternalLink className="h-3.5 w-3.5" />}
               </button>
             </div>
           </div>
 
           <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-600">
-            {t.pricing.legalNotice}{' '}
-            <a href="/terms.html" className="font-semibold text-emerald-700 underline">
+            {billingPaused ? t.pricing.betaLegalNotice : t.pricing.legalNotice}{' '}
+            <a href={appPath('terms.html')} className="font-semibold text-emerald-700 underline">
               {t.seo.footerLinks.terms}
             </a>{' '}
             ·{' '}
-            <a href="/privacy.html" className="font-semibold text-emerald-700 underline">
+            <a href={appPath('privacy.html')} className="font-semibold text-emerald-700 underline">
               {t.seo.footerLinks.privacy}
             </a>
           </p>
 
-          {showNotConfiguredTip && !checkoutReady && (
+          {!billingPaused && showNotConfiguredTip && !checkoutReady && (
             <div className="mt-3 flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
               <span>{t.pricing.checkoutNotConfigured}</span>
@@ -208,6 +245,8 @@ export function PricingModal({
                   {t.pricing.deactivateBtn}
                 </button>
               </div>
+            ) : billingPaused ? (
+              <p className="mt-2 text-xs text-slate-600">{t.pricing.comingSoonLicenseNote}</p>
             ) : (
               <form onSubmit={handleActivate} className="mt-2.5 flex flex-col gap-2 sm:flex-row">
                 <input

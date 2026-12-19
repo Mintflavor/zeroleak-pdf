@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ShieldCheck, Globe, Crown, Download, FileSearch } from 'lucide-react';
+import { MONETIZATION_CONFIG } from '../config/monetization';
 import type { TranslationBundle } from '../i18n/translations';
+import { appPath } from '../lib/routes';
 import type { LicenseState, Locale } from '../types/redaction';
 
 interface HeaderProps {
@@ -70,11 +72,17 @@ export function Header({
       ? t.nav.zeroUploadBadge
       : `${t.nav.bytesUploaded.split(':')[0]}: ${externalBytes} B`;
 
+  const pricingLabel = license.active
+    ? t.nav.proActiveBadge
+    : MONETIZATION_CONFIG.billingPaused
+      ? t.nav.pricingComingSoon
+      : t.nav.pricingPro;
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 text-white backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a
-          href={locale === 'ko' ? '/ko/' : '/'}
+          href={locale === 'ko' ? appPath('ko/') : appPath('')}
           className="flex items-center gap-2.5 text-left focus:outline-none"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
@@ -96,20 +104,20 @@ export function Header({
           {!hasDocument ? (
             <>
               <a
-                href="/"
+                href={appPath('')}
                 className="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white md:inline-flex"
               >
                 {locale === 'ko' ? '제품 소개' : 'Overview'}
               </a>
               <a
-                href="/metadata-stripper/"
+                href={appPath('metadata-stripper/')}
                 className="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white md:inline-flex"
               >
                 <FileSearch className="h-3.5 w-3.5" />
                 {t.nav.openMetadata}
               </a>
               <a
-                href="/privacy-proof/"
+                href={appPath('privacy-proof/')}
                 className="hidden rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white md:inline-flex"
               >
                 {t.nav.privacyProof}
@@ -149,7 +157,7 @@ export function Header({
             }`}
           >
             <Crown className="h-3.5 w-3.5" />
-            <span>{license.active ? t.nav.proActiveBadge : t.nav.pricingPro}</span>
+            <span>{pricingLabel}</span>
           </button>
 
           {hasDocument && onQuickExport && (

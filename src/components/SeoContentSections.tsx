@@ -1,6 +1,7 @@
 import { CheckCircle2, XCircle, ShieldAlert, Terminal, HelpCircle, Crown } from 'lucide-react';
 import type { TranslationBundle } from '../i18n/translations';
 import { MONETIZATION_CONFIG } from '../config/monetization';
+import { appPath } from '../lib/routes';
 
 interface SeoContentSectionsProps {
   t: TranslationBundle;
@@ -135,14 +136,18 @@ export function SeoContentSections({ t, onOpenPricing }: SeoContentSectionsProps
                 onClick={onOpenPricing}
                 className="rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
               >
-                {t.pricing.lifetimeCta} · {MONETIZATION_CONFIG.prices.lifetimeKrw}
+                {MONETIZATION_CONFIG.billingPaused
+                  ? `${t.pricing.lifetimeTitle} · ${t.pricing.comingSoonCta}`
+                  : `${t.pricing.lifetimeCta} · ${MONETIZATION_CONFIG.prices.lifetimeKrw}`}
               </button>
               <button
                 type="button"
                 onClick={onOpenPricing}
                 className="rounded-xl border border-slate-600 bg-slate-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
               >
-                {t.pricing.monthlyCta}
+                {MONETIZATION_CONFIG.billingPaused
+                  ? `${t.pricing.monthlyTitle} · ${t.pricing.comingSoonCta}`
+                  : t.pricing.monthlyCta}
               </button>
             </div>
           </div>
@@ -190,25 +195,25 @@ export function SeoContentSections({ t, onOpenPricing }: SeoContentSectionsProps
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
           <p>{t.seo.footerCopy}</p>
           <div className="flex flex-wrap items-center gap-4 font-medium text-slate-700">
-            <a href="/" className="hover:text-emerald-700">
+            <a href={appPath('')} className="hover:text-emerald-700">
               {t.seo.footerLinks.home}
             </a>
-            <a href="/ko/" className="hover:text-emerald-700">
+            <a href={appPath('ko/')} className="hover:text-emerald-700">
               {t.seo.footerLinks.korean}
             </a>
-            <a href="/metadata-stripper/" className="hover:text-emerald-700">
+            <a href={appPath('metadata-stripper/')} className="hover:text-emerald-700">
               {t.seo.footerLinks.metadata}
             </a>
-            <a href="/privacy-proof/" className="hover:text-emerald-700">
+            <a href={appPath('privacy-proof/')} className="hover:text-emerald-700">
               {t.seo.footerLinks.proof}
             </a>
-            <a href="/privacy.html" className="hover:text-emerald-700">
+            <a href={appPath('privacy.html')} className="hover:text-emerald-700">
               {t.seo.footerLinks.privacy}
             </a>
-            <a href="/terms.html" className="hover:text-emerald-700">
+            <a href={appPath('terms.html')} className="hover:text-emerald-700">
               {t.seo.footerLinks.terms}
             </a>
-            <a href="/licenses.html" className="hover:text-emerald-700">
+            <a href={appPath('licenses.html')} className="hover:text-emerald-700">
               {t.seo.footerLinks.licenses}
             </a>
           </div>

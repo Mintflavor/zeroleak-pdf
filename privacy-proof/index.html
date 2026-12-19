@@ -9,8 +9,9 @@
       content="Technical proof of how ZeroLeak PDF enforces zero server uploads via Content-Security-Policy (CSP), client-side pixel burning, and post-burn text-layer verification."
     />
     <meta name="theme-color" content="#0f172a" />
+    <!-- __CSP_META__ -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href="https://zeroleakpdf.pages.dev/privacy-proof/" />
+    <link rel="canonical" href="__SITE_URL__/privacy-proof/" />
   </head>
   <body style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#0f172a;line-height:1.6;">
     <header style="background:#0f172a;color:#fff;padding:16px 24px;border-bottom:1px solid #1e293b;">
@@ -33,11 +34,10 @@
         <pre style="background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow-x:auto;font-size:12px;">default-src 'self';
 script-src 'self' 'wasm-unsafe-eval';
 worker-src 'self' blob:;
-connect-src 'self' https://api.polar.sh;
+connect-src 'self';
 img-src 'self' data: blob:;
-object-src 'none';
-frame-ancestors 'none';</pre>
-        <p style="color:#475569;font-size:14px;margin-bottom:0;">Only the Polar license validation API (<code>https://api.polar.sh</code>) is permitted in <code>connect-src</code>. Studio routes (<code>/studio/</code>, <code>/ko/</code>, <code>/metadata-stripper/</code>) make zero external font, analytics, or document requests during processing, while marketing and legal pages (<code>/</code>, <code>/privacy.html</code>, <code>/terms.html</code>, <code>/licenses.html</code>) load UI webfonts from Google Fonts.</p>
+object-src 'none';</pre>
+        <p style="color:#475569;font-size:14px;margin-bottom:0;">During public beta, studio routes (<code>/studio/</code>, <code>/ko/</code>, <code>/metadata-stripper/</code>) lock <code>connect-src</code> strictly to <code>'self'</code> and make zero external font, analytics, or document requests during processing, while marketing and legal pages (<code>/</code>, <code>/privacy.html</code>, <code>/terms.html</code>, <code>/licenses.html</code>) load UI webfonts from Google Fonts (and optional GA4 traffic measurement strictly on <code>/</code>).</p>
       </section>
 
       <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin-top:20px;">

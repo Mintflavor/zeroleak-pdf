@@ -14,6 +14,9 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f7f9fa">
 <!-- canonical URL set when final production hostname is assigned -->
+<!-- __CSP_META__ -->
+<!-- __GSC_META__ -->
+<!-- __GA4_HEAD__ -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -634,7 +637,7 @@
           <ul class="rows rows--spec">
             <li><span class="rows__name">PDF rendering</span><span class="rows__value">local pdfjs-dist WASM</span><p>Worker bundles ship locally inside the site build.</p></li>
             <li><span class="rows__name">Masking method</span><span class="rows__value">RGBA canvas overwrite</span><p>Solid pixels replace source regions before PDF assembly.</p></li>
-            <li><span class="rows__name">Network policy</span><span class="rows__value">'self' + Polar key API</span><p>CSP blocks third-party uploads and storage hosts.</p></li>
+            <li><span class="rows__name">Network policy</span><span class="rows__value">'self' (Studio 0-upload)</span><p>Studio CSP blocks third-party uploads and storage hosts.</p></li>
             <li><span class="rows__name">PII detectors</span><span class="rows__value">RRN, BizNo, Luhn, IBAN, SSN</span><p>All eleven format and checksum checks run in RAM.</p></li>
             <li><span class="rows__name">Export verify</span><span class="rows__value">0 chars + SHA-256 hash</span><p>Saved files are re-parsed locally to prove zero text.</p></li>
           </ul>
@@ -648,7 +651,7 @@
             </div>
             <div class="arch-proof__list">
               <div class="arch-proof__row"><span>default-src</span><span>'self'</span></div>
-              <div class="arch-proof__row"><span>connect-src</span><span>'self' https://api.polar.sh</span></div>
+              <div class="arch-proof__row"><span>connect-src</span><span>'self' (Studio routes)</span></div>
               <div class="arch-proof__row"><span>worker-src</span><span>'self'</span></div>
               <div class="arch-proof__row"><span>post-export check</span><span>0 text ops</span></div>
               <div class="arch-proof__row"><span>metadata strip</span><span>Info + XMP</span></div>
@@ -664,9 +667,9 @@
       <div class="section-head--split">
         <div>
           <h2 id="pricing-h">Pricing</h2>
-          <p class="t-lead">Free up to 3 pages per PDF. Own Pro once for $19 or subscribe monthly for large ZIP batches.</p>
+          <p class="t-lead">Free up to 3 pages per PDF during public beta. Pro plans are coming soon.</p>
         </div>
-        <a class="link" href="/studio/?pricing=1">Enter license key</a>
+        <a class="link" href="/studio/?pricing=1">Beta status</a>
       </div>
       <div class="grid">
         <article class="card card--plan span-6">
@@ -684,10 +687,10 @@
         <article class="card card--plan is-featured span-6">
           <div class="plan__head"><h3>Pro PDF license</h3><img src="/assets/icons/zip.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></div>
           <p>For legal, compliance, HR, and finance teams processing full files and ZIP batches.</p>
-          <p class="price"><span class="t-stat">$19</span><span class="t-small muted">once, or $9/mo</span></p>
+          <p class="price"><span class="t-stat">$19</span><span class="t-small muted">planned · $9/mo</span></p>
           <div class="plan__links">
-            <a class="btn btn--primary" href="https://buy.polar.sh/polar_cl_QxcMXwa2l3suy0DMniWpO77mOSfYb6v7Aq5v03BzGzw" target="_blank" rel="noopener noreferrer">Buy Pro Lifetime ($19)</a>
-            <a class="link" href="https://buy.polar.sh/polar_cl_6AXZXc3RbljhEL3varvqT6WSlNU0OorIs52ys3EpoHg" target="_blank" rel="noopener noreferrer">Subscribe Monthly ($9/mo)</a>
+            <a class="btn btn--primary" href="/studio/?pricing=1">Pro — Coming Soon</a>
+            <a class="link" href="/studio/">Start Free (3 pages)</a>
           </div>
           <ul class="checks">
             <li>Unlimited pages and 300 DPI PNG/JPEG</li>
@@ -705,7 +708,7 @@
         <div class="span-5 stack-4">
           <div class="section-head" style="margin-bottom: 0;">
             <h2 id="faq-h">PDF Questions</h2>
-            <p class="t-lead">Local execution, text-layer wiping, and Polar keys.</p>
+            <p class="t-lead">Local execution, text-layer wiping, and public beta status.</p>
           </div>
           <div class="ui ui-panel faq__proof">
             <div class="faq__icons">
@@ -714,7 +717,7 @@
               <img src="/assets/icons/ui-eraser.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
               <img src="/assets/icons/ui-shield-check.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
             </div>
-            <span>Local WASM · 0 B uploaded · 5 browsers/key</span>
+            <span>Local WASM · 0 B uploaded · Public Beta</span>
           </div>
           <p><a class="link" href="/studio/">Open redactor</a></p>
         </div>
@@ -732,8 +735,8 @@
             <p>Yes. Rules scan text layers while manual boxes redact scanned page images identically on export.</p>
           </div>
           <div class="faq__item">
-            <h3>How does the Polar Pro PDF key work?</h3>
-            <p>A Polar key activates up to five browsers for unlimited pages, 300 DPI output, and ZIP batches.</p>
+            <h3>When will Pro PDF plans open?</h3>
+            <p>Pro plans are coming soon after public beta; free 3-page local redaction works now with zero signup.</p>
           </div>
           <div class="faq__item">
             <h3>How is zero text verified?</h3>
@@ -784,7 +787,7 @@
           <h3>Pricing</h3>
           <ul>
             <li><a href="#pricing">Plans</a></li>
-            <li><a href="https://buy.polar.sh/polar_cl_QxcMXwa2l3suy0DMniWpO77mOSfYb6v7Aq5v03BzGzw" target="_blank" rel="noopener noreferrer">Lifetime ($19)</a></li>
+            <li><a href="/studio/?pricing=1">Pro (Coming Soon)</a></li>
             <li><a href="#faq">Questions</a></li>
           </ul>
         </div>

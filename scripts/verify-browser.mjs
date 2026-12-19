@@ -11,6 +11,16 @@ const screenshotDir = process.env.VERIFY_SCREENSHOT_DIR
   ? resolve(process.env.VERIFY_SCREENSHOT_DIR)
   : join(rootDir, '.verify-artifacts');
 
+function normalizeBasePath(raw) {
+  if (!raw || !raw.trim()) return '/';
+  let b = raw.trim();
+  if (!b.startsWith('/')) b = `/${b}`;
+  if (!b.endsWith('/')) b = `${b}/`;
+  return b;
+}
+
+const basePath = normalizeBasePath(process.env.VITE_BASE_PATH);
+
 function resolveChromePath() {
   if (process.env.CHROME_PATH && existsSync(process.env.CHROME_PATH)) {
     return process.env.CHROME_PATH;
@@ -32,11 +42,15 @@ function resolveChromePath() {
   throw new Error('Chrome/Chromium executable not found. Set CHROME_PATH environment variable.');
 }
 
-function readLifetimeCheckoutUrl() {
+function readMonetizationConfigFlags() {
   const configPath = join(rootDir, 'src', 'config', 'monetization.ts');
   const text = readFileSync(configPath, 'utf8');
-  const match = text.match(/checkoutUrlLifetime:\s*'([^']+)'/);
-  return match ? match[1] : '';
+  const billingPausedMatch = text.match(/billingPaused:\s*(true|false)/);
+  const lifetimeMatch = text.match(/checkoutUrlLifetime:\s*'([^']+)'/);
+  return {
+    billingPaused: billingPausedMatch ? billingPausedMatch[1] === 'true' : false,
+    checkoutUrlLifetime: lifetimeMatch ? lifetimeMatch[1] : '',
+  };
 }
 
 const MIME_TYPES = {
@@ -65,7 +79,13 @@ function startStaticServer(port) {
   return new Promise((resolveServer) => {
     const server = createServer((req, res) => {
       const urlPath = (req.url || '/').split('?')[0];
-      let filePath = join(distDir, urlPath === '/' ? 'index.html' : urlPath);
+      if (!urlPath.startsWith(basePath)) {
+        res.writeHead(404);
+        res.end('Not Found (outside basePath)');
+        return;
+      }
+      const relPath = urlPath.slice(basePath.length);
+      let filePath = join(distDir, relPath === '' ? 'index.html' : relPath);
       if (existsSync(filePath) && !extname(filePath)) {
         filePath = join(filePath, 'index.html');
       }
@@ -166,9 +186,11 @@ async function run() {
   const userDataDir = mkdtempSync(join(process.env.TEMP || 'C:\\Windows\\Temp', 'zlpdf-chrome-'));
   const server = await startStaticServer(0);
   const serverPort = server.address().port;
+  const originUrl = `http://127.0.0.1:${serverPort}`;
+  const baseUrl = `${originUrl}${basePath}`;
 
   const chromePath = resolveChromePath();
-  const lifetimeCheckoutUrl = readLifetimeCheckoutUrl();
+  const { billingPaused, checkoutUrlLifetime } = readMonetizationConfigFlags();
   const chromeProc = spawn(
     chromePath,
     [
@@ -207,7 +229,7 @@ async function run() {
       requestedUrls.push(params.request.url);
     });
     cdp.on('Network.responseReceived', (params) => {
-      if (params.response.url.startsWith(`http://127.0.0.1:${serverPort}`) && params.response.status >= 400) {
+      if (params.response.url.startsWith(originUrl) && params.response.status >= 400) {
         failedResponses.push(`${params.response.status} ${params.response.url}`);
       }
     });
@@ -221,23 +243,24 @@ async function run() {
     });
 
     // 1. Load English landing page
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/` });
-    await waitForSelector(cdp, 'a[href="/studio/"]');
+    await cdp.send('Page.navigate', { url: baseUrl });
+    await waitForSelector(cdp, `a[href="${basePath}studio/"]`);
     await new Promise((r) => setTimeout(r, 500));
 
+    const landingCtaSelector = billingPaused
+      ? `a[href="${basePath}studio/?pricing=1"]`
+      : `a[href="${checkoutUrlLifetime}"]`;
     const landingCheck = await cdp.send('Runtime.evaluate', {
-      expression: lifetimeCheckoutUrl
-        ? `Boolean(document.querySelector(${JSON.stringify(`a[href="${lifetimeCheckoutUrl}"]`)}))`
-        : 'false',
+      expression: `Boolean(document.querySelector(${JSON.stringify(landingCtaSelector)}))`,
       returnByValue: true,
     });
     if (!landingCheck.result?.value) {
-      throw new Error('Polar checkout link not found on / landing page');
+      throw new Error(`Expected landing CTA (${landingCtaSelector}) not found on ${basePath}`);
     }
 
     const landingExternal = requestedUrls.filter(
       (u) =>
-        !u.startsWith(`http://127.0.0.1:${serverPort}`) &&
+        !u.startsWith(originUrl) &&
         !u.startsWith('blob:') &&
         !u.startsWith('data:') &&
         u !== 'about:blank' &&
@@ -245,7 +268,7 @@ async function run() {
         !u.startsWith('https://fonts.gstatic.com/'),
     );
     if (landingExternal.length > 0) {
-      throw new Error(`Unexpected external requests on /: ${landingExternal.join(', ')}`);
+      throw new Error(`Unexpected external requests on ${basePath}: ${landingExternal.join(', ')}`);
     }
 
     const landingShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
@@ -253,9 +276,21 @@ async function run() {
 
     // 2. Navigate to /studio/ and assert strictly zero external requests from studio onward
     requestedUrls.length = 0;
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/studio/` });
+    await cdp.send('Page.navigate', { url: `${baseUrl}studio/` });
     await waitForSelector(cdp, '[data-testid="load-sample-btn"]');
     await new Promise((r) => setTimeout(r, 400));
+
+    // Check Beta Coming Soon modal when billingPaused is enabled
+    if (billingPaused) {
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelector('[data-testid="open-pricing-btn"]').click()`,
+      });
+      await waitForSelector(cdp, '[data-testid="beta-coming-soon-banner"]');
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelector('[data-testid="close-pricing-btn"]').click()`,
+      });
+      await new Promise((r) => setTimeout(r, 200));
+    }
 
     // 3. Click 4-page sample PDF button
     await cdp.send('Runtime.evaluate', {
@@ -305,7 +340,7 @@ async function run() {
       deviceScaleFactor: 2,
       mobile: true,
     });
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/ko/` });
+    await cdp.send('Page.navigate', { url: `${baseUrl}ko/` });
     await waitForSelector(cdp, '[data-testid="load-sample-btn"]');
     await new Promise((r) => setTimeout(r, 400));
 
@@ -320,10 +355,22 @@ async function run() {
     const koShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(screenshotDir, 'verify-ko-mobile.png'), Buffer.from(koShot.data, 'base64'));
 
-    // 6. Assert zero external network requests and zero HTTP/runtime failures
+    // 6. Verify legal & privacy-proof routes load cleanly without placeholders
+    for (const legalRel of ['privacy.html', 'terms.html', 'licenses.html', 'privacy-proof/']) {
+      const res = await fetch(`${baseUrl}${legalRel}`);
+      if (!res.ok) {
+        throw new Error(`Expected HTTP 200 for ${baseUrl}${legalRel}, got ${res.status}`);
+      }
+      const body = await res.text();
+      if (body.includes('REPLACE BEFORE LAUNCH') || body.includes('__GITHUB_ISSUES_URL__')) {
+        throw new Error(`Unresolved placeholder found in ${legalRel}`);
+      }
+    }
+
+    // 7. Assert zero external network requests and zero HTTP/runtime failures
     const externalRequests = requestedUrls.filter(
       (u) =>
-        !u.startsWith(`http://127.0.0.1:${serverPort}`) &&
+        !u.startsWith(originUrl) &&
         !u.startsWith('blob:') &&
         !u.startsWith('data:') &&
         u !== 'about:blank',
@@ -344,6 +391,8 @@ async function run() {
       JSON.stringify(
         {
           ok: true,
+          basePath,
+          billingPaused,
           detectedSamplePiiBoxes: matchNum,
           postBurnSelectableChars: 0,
           totalLocalRequests: requestedUrls.length,

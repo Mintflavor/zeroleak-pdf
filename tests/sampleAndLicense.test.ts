@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import { getCheckoutUrl, isCheckoutConfigured, MONETIZATION_CONFIG } from '../src/config/monetization';
+import {
+  getActiveCheckoutUrl,
+  getCheckoutUrl,
+  isBillingAvailable,
+  isCheckoutConfigured,
+  MONETIZATION_CONFIG,
+} from '../src/config/monetization';
 import {
   getPolarApiBase,
   parseGumroadResponse,
@@ -77,6 +83,17 @@ describe('Monetization Config & License Parsing', () => {
     expect(MONETIZATION_CONFIG.polarOrganizationId).toBe('7eb38290-5c89-4bb8-876c-2facab2b42d6');
     expect(getCheckoutUrl('lifetime', MONETIZATION_CONFIG)).toMatch(/^https:\/\/buy\.polar\.sh\//);
     expect(getCheckoutUrl('monthly', MONETIZATION_CONFIG)).toMatch(/^https:\/\/buy\.polar\.sh\//);
+
+    // Public Beta mode pauses billing while preserving configured Polar links
+    expect(MONETIZATION_CONFIG.billingPaused).toBe(true);
+    expect(isBillingAvailable(MONETIZATION_CONFIG)).toBe(false);
+    expect(getActiveCheckoutUrl('lifetime', MONETIZATION_CONFIG)).toBeNull();
+    expect(getActiveCheckoutUrl('monthly', MONETIZATION_CONFIG)).toBeNull();
+
+    const activeConfig = { ...MONETIZATION_CONFIG, billingPaused: false };
+    expect(isBillingAvailable(activeConfig)).toBe(true);
+    expect(getActiveCheckoutUrl('lifetime', activeConfig)).toMatch(/^https:\/\/buy\.polar\.sh\//);
+    expect(getActiveCheckoutUrl('monthly', activeConfig)).toMatch(/^https:\/\/buy\.polar\.sh\//);
   });
 
   it('parses Lemon Squeezy activation responses accurately', () => {

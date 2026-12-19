@@ -7,6 +7,7 @@
 <meta name="description" content="How ZeroLeak PDF keeps confidential PDF processing inside your browser with zero PDF uploads and clear Polar billing and Google Fonts disclosures.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f7f9fa">
+<!-- __CSP_META__ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400..500&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
@@ -56,30 +57,30 @@ main > section.legal-doc { height: auto; min-height: 75svh; }
       <div class="legal-list">
         <div class="stack-2">
           <h2>1. Zero-upload document processing (/studio/, /ko/, /metadata-stripper/)</h2>
-          <p>PDF files selected or dropped into the studio routes stay in local browser RAM. ZeroLeak PDF operates no backend file storage, sends zero PDF bytes, page renders, or extracted PII strings to external servers, and enforces an HTTP <code>Content-Security-Policy</code> restricting script connections to <code>'self'</code> and <code>https://api.polar.sh</code>. Studio routes make zero third-party webfont or analytics requests during document processing.</p>
+          <p>PDF files selected or dropped into the studio routes stay in local browser RAM. ZeroLeak PDF operates no backend file storage, sends zero PDF bytes, page renders, or extracted PII strings to external servers, and enforces a <code>Content-Security-Policy</code> restricting script connections on studio routes to <code>'self'</code>. Studio routes make zero third-party webfont, analytics, or advertising requests during document processing.</p>
         </div>
         <div class="stack-2">
-          <h2>2. Webfonts on marketing and legal pages (/, /privacy.html, /terms.html, /licenses.html)</h2>
-          <p>The marketing overview and legal pages load <code>Reddit Sans</code> and <code>JetBrains Mono</code> from Google Fonts (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>). Requesting those stylesheet and font files sends standard HTTP request metadata (IP address and User-Agent) to Google LLC under its privacy policy. Visitors wishing to avoid any Google Fonts network request can open <a class="link" href="/studio/">/studio/</a> or <a class="link" href="/ko/">/ko/</a> directly.</p>
+          <h2>2. Webfonts &amp; landing-only analytics (/, /privacy.html, /terms.html, /licenses.html)</h2>
+          <p>The marketing overview and legal pages load <code>Reddit Sans</code> and <code>JetBrains Mono</code> from Google Fonts (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>). When enabled for beta traffic measurement, the marketing landing page (<code>/</code>) alone loads Google Analytics 4 (GA4) to measure aggregate pageviews and referrals using Google Analytics cookies/identifiers; GA4 is never loaded inside <code>/studio/</code>, <code>/ko/</code>, or <code>/metadata-stripper/</code>. Visitors wishing to avoid both Google Fonts and GA4 completely can bookmark and open <a class="link" href="/studio/">/studio/</a> or <a class="link" href="/ko/">/ko/</a> directly.</p>
         </div>
         <div class="stack-2">
-          <h2>3. Hosting logs &amp; zero tracking cookies</h2>
-          <p>ZeroLeak PDF sets zero advertising trackers or analytics cookies. The static hosting provider (Cloudflare Pages or Vercel) processes routine edge HTTP access logs (such as IP address, timestamp, and request path) solely for security and delivery operations.</p>
+          <h2>3. Hosting logs &amp; zero document storage</h2>
+          <p>ZeroLeak PDF stores no documents on any server. The static hosting provider (GitHub Pages) processes routine edge HTTP access logs (such as IP address, timestamp, and request path) solely for security and delivery operations under GitHub's privacy statement.</p>
         </div>
         <div class="stack-2">
-          <h2>4. Billing, Polar.sh (Merchant of Record), and license storage</h2>
-          <p>Optional Pro upgrades are handled off-site by <strong>Polar Software, Inc. (Polar.sh)</strong> acting as Merchant of Record and legal seller. Billing details, payment instruments, VAT/tax invoices, and customer email addresses are collected and processed solely by Polar under the Polar Privacy Policy. When you activate or deactivate a license key inside ZeroLeak PDF, the browser sends only the license key string, organization ID, and static client label (<code>ZeroLeak-PDF-Browser</code>) to <code>https://api.polar.sh</code>, and stores the active license status in browser <code>localStorage</code> (<code>zeroleak_license_v1</code>) until deactivated or cleared.</p>
+          <h2>4. Public beta billing &amp; future monetization notice</h2>
+          <p>Paid Pro plans and checkout are currently paused (<strong>Coming Soon</strong>) during the public beta. No payment instruments, billing addresses, or license validation API calls occur during public beta. If paid plans (via Polar.sh Merchant of Record) or advertising are activated later, this policy and the CSP headers will be updated prior to activation.</p>
         </div>
         <div class="stack-2">
           <h2>5. Your rights (GDPR, CCPA, Korean PIPA) &amp; operator contact</h2>
-          <p>Because ZeroLeak PDF operates no user account database or document server, there are no server-stored PDFs to delete or export. To exercise access, correction, cancellation, or deletion rights over billing records or license keys, use the Polar Customer Portal or contact the operator at <code>[REPLACE BEFORE LAUNCH: Operator Name / support@your-domain.example]</code>.</p>
+          <p>Because ZeroLeak PDF operates no user account database or document server, there are no server-stored PDFs to delete or export. ZeroLeak PDF is maintained as an open public beta via GitHub; for privacy questions, feedback, or inquiries, please open an issue on <a class="link" href="__GITHUB_ISSUES_URL__" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
         </div>
         <div class="stack-2 legal-note" lang="ko">
-          <h2>한국어 요약 (개인정보 처리방침 안내)</h2>
-          <p>1) <strong>문서 처리 구간(/studio/, /ko/, /metadata-stripper/)</strong>: PDF 원본 파일, 캔버스 이미지, 탐지된 개인정보 텍스트는 외부 서버로 전송되지 않으며 브라우저 메모리(RAM) 내에서만 처리됩니다(Google Fonts 및 분석 스크립트 미로드).<br>
-          2) <strong>소개·약관 페이지(/, /privacy.html, /terms.html, /licenses.html)</strong>: UI 웹폰트 표시를 위해 Google Fonts에 연결되며 이 과정에서 IP 등 일반 접속 정보가 전송될 수 있습니다.<br>
-          3) <strong>유료 결제 및 라이선스</strong>: 결제는 해외 MoR인 Polar.sh에서 처리되며, 라이선스 키 인증 시에만 <code>api.polar.sh</code>와 키 검증 통신을 수행하고 결과를 브라우저 <code>localStorage</code>에 보관합니다.<br>
-          4) <strong>운영자 연락처</strong>: 오픈 전 <code>[운영자 성명 또는 상호 / 고객지원 이메일]</code>로 교체 후 게시해야 합니다.</p>
+          <h2>한국어 요약 (개인정보 처리방침 안내 · 공개 베타)</h2>
+          <p>1) <strong>문서 처리 구간(/studio/, /ko/, /metadata-stripper/)</strong>: PDF 원본 파일, 캔버스 이미지, 탐지된 개인정보 텍스트는 외부 서버로 전송되지 않으며 브라우저 메모리(RAM) 내에서만 처리됩니다(Google Fonts·GA4 분석·결제 통신 미발생).<br>
+          2) <strong>소개·약관 페이지(/, /privacy.html, /terms.html, /licenses.html)</strong>: UI 웹폰트 표시를 위해 Google Fonts에 연결되며, 베타 트래픽 파악을 위해 메인 랜딩(<code>/</code>)에 한해 Google Analytics 4(GA4)가 동작할 수 있습니다(접속을 원치 않으면 <code>/studio/</code> 또는 <code>/ko/</code>로 직접 이동).<br>
+          3) <strong>베타 기간 결제·광고</strong>: 공개 베타 기간에는 유료 결제 및 광고가 비활성화(출시 준비 중)되어 있으며, 추후 도입 시 사전에 본 방침을 개정·고지합니다.<br>
+          4) <strong>문의 창구</strong>: ZeroLeak PDF 공개 저장소의 <a class="link" href="__GITHUB_ISSUES_URL__" target="_blank" rel="noopener noreferrer">GitHub Issues</a>를 통해 문의할 수 있습니다.</p>
         </div>
       </div>
     </div>
