@@ -1,0 +1,45 @@
+{
+  "name": "zeroleak-pdf",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-upload client-side PDF pixel-burn redactor and metadata sanitizer with Korean and Global PII detection.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "copy-assets": "node scripts/copy-pdfjs-assets.mjs",
+    "predev": "node scripts/copy-pdfjs-assets.mjs",
+    "dev": "vite",
+    "typecheck": "tsc -b --noEmit",
+    "prebuild": "node scripts/copy-pdfjs-assets.mjs",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "check:launch": "node scripts/check-launch-ready.mjs",
+    "package": "node scripts/package-release.mjs",
+    "release:prepare": "npm run typecheck && npm test && npm run build && npm run package && npm run check:launch"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.511.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.2.133",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/coverage-v8": "^3.1.2",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.7"
+  }
+}

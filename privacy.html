@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="solid">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroLeak PDF: Privacy Policy</title>
+<meta name="description" content="How ZeroLeak PDF keeps confidential PDF processing inside your browser with zero PDF uploads and clear Polar billing and Google Fonts disclosures.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f9fa">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400..500&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<style>
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Reddit Sans", system-ui, sans-serif;
+  --font-text: "Reddit Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+main > section.legal-doc { height: auto; min-height: 75svh; }
+.legal-list { display: grid; gap: var(--s-5); max-width: 68ch; }
+.legal-list h2 { font-size: var(--t-h3); }
+.legal-note { padding: var(--s-4); border-left: 3px solid var(--p-accent); background: var(--p-surface); }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="nav__logo" href="/">ZeroLeak PDF</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/">Home</a></div>
+      <div class="nav__item"><a class="nav__link" href="/privacy-proof/">Architecture</a></div>
+      <div class="nav__item"><a class="nav__link" href="/terms.html">Terms</a></div>
+      <div class="nav__item"><a class="nav__link" href="/licenses.html">Licenses</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/studio/">Redact a PDF</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="section legal-doc" aria-labelledby="privacy-h">
+    <div class="wrap stack-6">
+      <div class="section-head">
+        <h1 id="privacy-h">Privacy policy</h1>
+        <p>Effective December 2026. ZeroLeak PDF runs PDF parsing, PII scanning, pixel burning, and metadata removal locally inside your browser session without uploading your documents.</p>
+      </div>
+      <div class="legal-list">
+        <div class="stack-2">
+          <h2>1. Zero-upload document processing (/studio/, /ko/, /metadata-stripper/)</h2>
+          <p>PDF files selected or dropped into the studio routes stay in local browser RAM. ZeroLeak PDF operates no backend file storage, sends zero PDF bytes, page renders, or extracted PII strings to external servers, and enforces an HTTP <code>Content-Security-Policy</code> restricting script connections to <code>'self'</code> and <code>https://api.polar.sh</code>. Studio routes make zero third-party webfont or analytics requests during document processing.</p>
+        </div>
+        <div class="stack-2">
+          <h2>2. Webfonts on marketing and legal pages (/, /privacy.html, /terms.html, /licenses.html)</h2>
+          <p>The marketing overview and legal pages load <code>Reddit Sans</code> and <code>JetBrains Mono</code> from Google Fonts (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>). Requesting those stylesheet and font files sends standard HTTP request metadata (IP address and User-Agent) to Google LLC under its privacy policy. Visitors wishing to avoid any Google Fonts network request can open <a class="link" href="/studio/">/studio/</a> or <a class="link" href="/ko/">/ko/</a> directly.</p>
+        </div>
+        <div class="stack-2">
+          <h2>3. Hosting logs &amp; zero tracking cookies</h2>
+          <p>ZeroLeak PDF sets zero advertising trackers or analytics cookies. The static hosting provider (Cloudflare Pages or Vercel) processes routine edge HTTP access logs (such as IP address, timestamp, and request path) solely for security and delivery operations.</p>
+        </div>
+        <div class="stack-2">
+          <h2>4. Billing, Polar.sh (Merchant of Record), and license storage</h2>
+          <p>Optional Pro upgrades are handled off-site by <strong>Polar Software, Inc. (Polar.sh)</strong> acting as Merchant of Record and legal seller. Billing details, payment instruments, VAT/tax invoices, and customer email addresses are collected and processed solely by Polar under the Polar Privacy Policy. When you activate or deactivate a license key inside ZeroLeak PDF, the browser sends only the license key string, organization ID, and static client label (<code>ZeroLeak-PDF-Browser</code>) to <code>https://api.polar.sh</code>, and stores the active license status in browser <code>localStorage</code> (<code>zeroleak_license_v1</code>) until deactivated or cleared.</p>
+        </div>
+        <div class="stack-2">
+          <h2>5. Your rights (GDPR, CCPA, Korean PIPA) &amp; operator contact</h2>
+          <p>Because ZeroLeak PDF operates no user account database or document server, there are no server-stored PDFs to delete or export. To exercise access, correction, cancellation, or deletion rights over billing records or license keys, use the Polar Customer Portal or contact the operator at <code>[REPLACE BEFORE LAUNCH: Operator Name / support@your-domain.example]</code>.</p>
+        </div>
+        <div class="stack-2 legal-note" lang="ko">
+          <h2>한국어 요약 (개인정보 처리방침 안내)</h2>
+          <p>1) <strong>문서 처리 구간(/studio/, /ko/, /metadata-stripper/)</strong>: PDF 원본 파일, 캔버스 이미지, 탐지된 개인정보 텍스트는 외부 서버로 전송되지 않으며 브라우저 메모리(RAM) 내에서만 처리됩니다(Google Fonts 및 분석 스크립트 미로드).<br>
+          2) <strong>소개·약관 페이지(/, /privacy.html, /terms.html, /licenses.html)</strong>: UI 웹폰트 표시를 위해 Google Fonts에 연결되며 이 과정에서 IP 등 일반 접속 정보가 전송될 수 있습니다.<br>
+          3) <strong>유료 결제 및 라이선스</strong>: 결제는 해외 MoR인 Polar.sh에서 처리되며, 라이선스 키 인증 시에만 <code>api.polar.sh</code>와 키 검증 통신을 수행하고 결과를 브라우저 <code>localStorage</code>에 보관합니다.<br>
+          4) <strong>운영자 연락처</strong>: 오픈 전 <code>[운영자 성명 또는 상호 / 고객지원 이메일]</code>로 교체 후 게시해야 합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer closing footer--dark ground-inverse">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="footer__legal">
+        <span>&copy; 2026 ZeroLeak PDF &nbsp; <a href="/privacy.html" aria-current="page">Privacy</a> &nbsp; <a href="/terms.html">Terms</a> &nbsp; <a href="/licenses.html">Licenses</a></span>
+        <a class="link" href="/">Back to overview</a>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

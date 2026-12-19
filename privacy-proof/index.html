@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Proof &amp; Zero-Upload Security Architecture — ZeroLeak PDF</title>
+    <meta
+      name="description"
+      content="Technical proof of how ZeroLeak PDF enforces zero server uploads via Content-Security-Policy (CSP), client-side pixel burning, and post-burn text-layer verification."
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://zeroleakpdf.pages.dev/privacy-proof/" />
+  </head>
+  <body style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8fafc;color:#0f172a;line-height:1.6;">
+    <header style="background:#0f172a;color:#fff;padding:16px 24px;border-bottom:1px solid #1e293b;">
+      <div style="max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <a href="/" style="color:#fff;text-decoration:none;font-weight:800;font-size:18px;">ZeroLeak PDF</a>
+        <div style="display:flex;gap:16px;font-size:13px;">
+          <a href="/studio/" style="color:#34d399;text-decoration:none;font-weight:600;">Open Redactor</a>
+          <a href="/ko/" style="color:#cbd5e1;text-decoration:none;">한국어</a>
+          <a href="/metadata-stripper/" style="color:#cbd5e1;text-decoration:none;">Metadata Stripper</a>
+        </div>
+      </div>
+    </header>
+    <main style="max-width:860px;margin:40px auto;padding:0 20px 64px;">
+      <span style="display:inline-block;background:#d1fae5;color:#065f46;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;">VERIFIABLE ARCHITECTURE</span>
+      <h1 style="font-size:34px;line-height:1.2;margin:14px 0 12px;">Zero-Upload Security Architecture</h1>
+      <p style="color:#475569;font-size:16px;">ZeroLeak PDF runs exclusively inside your browser process. Even if an attacker or misconfiguration tried to send document bytes outbound, the HTTP Content-Security-Policy header prevents connections to third-party storage servers.</p>
+
+      <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin-top:24px;">
+        <h2 style="margin-top:0;font-size:20px;">1. Enforced Content-Security-Policy (CSP)</h2>
+        <pre style="background:#0f172a;color:#e2e8f0;padding:16px;border-radius:10px;overflow-x:auto;font-size:12px;">default-src 'self';
+script-src 'self' 'wasm-unsafe-eval';
+worker-src 'self' blob:;
+connect-src 'self' https://api.polar.sh;
+img-src 'self' data: blob:;
+object-src 'none';
+frame-ancestors 'none';</pre>
+        <p style="color:#475569;font-size:14px;margin-bottom:0;">Only the Polar license validation API (<code>https://api.polar.sh</code>) is permitted in <code>connect-src</code>. Studio routes (<code>/studio/</code>, <code>/ko/</code>, <code>/metadata-stripper/</code>) make zero external font, analytics, or document requests during processing, while marketing and legal pages (<code>/</code>, <code>/privacy.html</code>, <code>/terms.html</code>, <code>/licenses.html</code>) load UI webfonts from Google Fonts.</p>
+      </section>
+
+      <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin-top:20px;">
+        <h2 style="margin-top:0;font-size:20px;">2. True Pixel-Burn Verification Pipeline</h2>
+        <ol style="color:#334155;font-size:14px;padding-left:20px;">
+          <li><strong>Local Parsing:</strong> <code>pdfjs-dist</code> decodes pages, CMaps, and hidden metadata completely in a local Web Worker.</li>
+          <li><strong>Raster Flattening:</strong> Each page renders to a high-DPI HTML5 Canvas pixel buffer.</li>
+          <li><strong>Destructive Pixel Overwrite:</strong> Enabled redaction coordinates paint opaque solid rectangles directly into the RGBA pixel array.</li>
+          <li><strong>Fresh PDF Rebuild:</strong> A clean PDF is generated with empty Info metadata and zero text operators.</li>
+          <li><strong>Self-Audit Re-parse:</strong> The output PDF binary is immediately re-opened locally to confirm <code>0 selectable text characters</code> and <code>0 annotations</code>.</li>
+        </ol>
+      </section>
+
+      <div style="margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+        <a href="/studio/" style="display:inline-block;background:#059669;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;">Launch ZeroLeak PDF Studio</a>
+        <a href="/privacy.html" style="color:#475569;font-size:13px;font-weight:600;text-decoration:none;">Privacy Policy</a>
+        <a href="/terms.html" style="color:#475569;font-size:13px;font-weight:600;text-decoration:none;">Terms of Service</a>
+        <a href="/licenses.html" style="color:#475569;font-size:13px;font-weight:600;text-decoration:none;">Open-Source Licenses</a>
+      </div>
+    </main>
+  </body>
+</html>

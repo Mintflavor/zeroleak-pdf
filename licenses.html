@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="solid">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroLeak PDF: Third-Party &amp; Open-Source Licenses</title>
+<meta name="description" content="Open-source software, WASM codec, font, and icon license notices bundled in ZeroLeak PDF.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f9fa">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400..500&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<style>
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Reddit Sans", system-ui, sans-serif;
+  --font-text: "Reddit Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+main > section.legal-doc { height: auto; min-height: 75svh; }
+.legal-list { display: grid; gap: var(--s-5); max-width: 72ch; }
+.legal-list h2 { font-size: var(--t-h3); }
+.oss-item { padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--p-surface); display: grid; gap: var(--s-1); }
+.oss-meta { font-family: var(--font-mono); font-size: var(--t-small); color: var(--p-muted); }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="nav__logo" href="/">ZeroLeak PDF</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="/">Home</a></div>
+      <div class="nav__item"><a class="nav__link" href="/privacy.html">Privacy</a></div>
+      <div class="nav__item"><a class="nav__link" href="/terms.html">Terms</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/studio/">Redact a PDF</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="section legal-doc" aria-labelledby="oss-h">
+    <div class="wrap stack-6">
+      <div class="section-head">
+        <h1 id="oss-h">Open-source &amp; third-party notices</h1>
+        <p>ZeroLeak PDF incorporates open-source libraries, WebAssembly codecs, fonts, and icons listed below.</p>
+      </div>
+      <div class="legal-list">
+        <div class="stack-3">
+          <h2>Core libraries bundled in client builds</h2>
+          <div class="oss-item">
+            <strong>pdfjs-dist (v5.7.284) — Mozilla Foundation</strong>
+            <span class="oss-meta">License: Apache License 2.0</span>
+            <p>Used for browser-local PDF parsing, CMap decoding, and text extraction checks. Bundled standard fonts and codecs under <code>/pdfjs/standard_fonts/</code> and <code>/pdfjs/wasm/</code> carry their upstream notice files (<code>LICENSE_FOXIT</code>, <code>LICENSE_LIBERATION</code>, <code>LICENSE_JBIG2</code>, <code>LICENSE_OPENJPEG</code>, <code>LICENSE_QCMS</code>, and <code>LICENSE_PDFJS_*</code>).</p>
+          </div>
+          <div class="oss-item">
+            <strong>pdf-lib (v1.17.1) — Andrew Dillon</strong>
+            <span class="oss-meta">License: MIT License</span>
+            <p>Used to reconstruct rasterized PDF pages with scrubbed document info dictionaries and empty text layers.</p>
+          </div>
+          <div class="oss-item">
+            <strong>JSZip (v3.10.2) — Stuart Knightley</strong>
+            <span class="oss-meta">License: MIT License (elected under dual MIT OR GPL-3.0-or-later)</span>
+            <p>Used for Pro multi-PDF batch ZIP archive creation inside browser memory.</p>
+          </div>
+          <div class="oss-item">
+            <strong>React &amp; ReactDOM (v19.3.1) — Meta Platforms, Inc.</strong>
+            <span class="oss-meta">License: MIT License</span>
+            <p>Powers the interactive redactor studio under <code>/studio/</code> and <code>/ko/</code>.</p>
+          </div>
+          <div class="oss-item">
+            <strong>Lucide React &amp; UI Icons (v0.511.0) — Eric Fennis &amp; Lucide Contributors</strong>
+            <span class="oss-meta">License: ISC License</span>
+            <p>Provides interface icons across the studio and landing diagram nodes.</p>
+          </div>
+          <div class="oss-item">
+            <strong>Tailwind CSS (v4.3.5) — Tailwind Labs, Inc.</strong>
+            <span class="oss-meta">License: MIT License</span>
+            <p>Provides utility CSS styling compiled into the static build.</p>
+          </div>
+        </div>
+        <div class="stack-2">
+          <h2>Typography &amp; format marks</h2>
+          <p><code>Reddit Sans</code> and <code>JetBrains Mono</code> webfonts loaded on marketing and legal pages are licensed under the SIL Open Font License (OFL 1.1). File-format icons belong to their respective owners.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer closing footer--dark ground-inverse">
+  <div class="wrap">
+    <div class="closing__links">
+      <div class="footer__legal">
+        <span>&copy; 2026 ZeroLeak PDF &nbsp; <a href="/privacy.html">Privacy</a> &nbsp; <a href="/terms.html">Terms</a> &nbsp; <a href="/licenses.html" aria-current="page">Licenses</a></span>
+        <a class="link" href="/">Back to overview</a>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

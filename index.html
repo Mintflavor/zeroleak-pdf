@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZeroLeak PDF: Client-Side PDF Redactor for Confidential Files</title>
+<meta name="description" content="Permanently redact PDF documents inside your browser with zero server uploads. Validates Korean RRN, business numbers, cards, IBAN, and API keys, wipes metadata, and burns masks at 300 DPI.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ZeroLeak PDF: Client-Side PDF Redactor">
+<meta property="og:description" content="Zero-upload browser PDF redaction with checksum PII scanning, metadata wiping, and 0-text verification.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f7f9fa">
+<!-- canonical URL set when final production hostname is assigned -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Reddit Sans", system-ui, sans-serif;
+  --font-text: "Reddit Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.92;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+<link rel="stylesheet" href="/assets/ui/pipeline-board/fragment.css">
+<link rel="stylesheet" href="/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="/assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="/assets/ui/files/fragment.css">
+<link rel="stylesheet" href="/assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="/assets/diagrams/diagram.css">
+<link rel="stylesheet" href="/assets/moments/line-carries-colour/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+<link rel="modulepreload" href="/assets/moments/line-carries-colour/moment.js">
+<style>
+  #main > section.section { display: block; height: calc(var(--h, 1) * 100svh); min-height: 0; padding: var(--padt) 0 calc(var(--padb) + var(--bar)); }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    #main > section.section { --padt: 92px; --padb: 48px; display: flex; flex-direction: column; height: auto; min-height: calc(var(--h, 1) * 100svh); }
+    #pricing .card--plan { padding: var(--s-4); gap: var(--s-3); }
+    #faq .faq__item { padding: var(--s-2) 0; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #main > section.section { display: flex; flex-direction: column; height: auto; min-height: calc(var(--h, 1) * 100svh); }
+    #faq .grid { row-gap: var(--s-4); }
+    #faq .faq__proof { padding: var(--s-3); gap: var(--s-2); }
+    #faq .faq__item { padding: var(--s-2) 0; }
+    #faq .faq__item:first-child { padding-top: 0; }
+  }
+  @media (max-width: 639px) {
+    #main > section.section { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; grid-auto-rows: auto; height: auto; min-height: calc(var(--hm, var(--h, 1)) * 100lvh); }
+  }
+  .ui { --u-muted: #47555c; --u-soft: #47555c; --m-cycle: 3s; }
+  .menu-card .panel { --p-h: 200px; }
+  #features .panel { --p-h: 300px; }
+  @media (min-width: 640px) and (max-width: 1279px) { #features .panel { --p-h: 204px; } }
+  @media (max-width: 639px) {
+    #features .group:first-child .section-head { margin-bottom: var(--s-4); }
+    #features .group:first-child .panel { --p-h: 152px; }
+    #features .group:last-child .panel { --p-h: 192px; }
+  }
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr); margin-top: var(--s-6); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  @media (min-width: 1280px) { .app.ui { min-height: 460px; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); height: 365px; min-height: 360px; max-height: 365px; margin-top: var(--s-4); } }
+  #workspace > .wrap > .app.ui.fill { flex: 1 1 auto; }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane--open { display: flex; justify-content: flex-start; padding: var(--s-5) var(--s-6) 0; background: var(--u-fill); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane--open > .ui-doc { width: min(100%, 580px); height: 100%; padding-right: 96px; border: 0; box-shadow: none; }
+  .app > .app__pane--open > .ui-doc .ui-doc__page { min-height: 100%; padding-bottom: 84px; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; z-index: 4; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: 220px minmax(280px, 1fr); height: 500px; min-height: 500px; max-height: 500px; }
+    .app > .app__pane--list { max-height: 220px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+    .app > .app__pane--open { padding: var(--s-4) var(--s-4) 0; }
+  }
+  @media (max-width: 639px) {
+    #workspace > .wrap > .grid .section-head { margin-bottom: var(--s-3); }
+    .app.ui { grid-template-rows: minmax(320px, 1fr); height: 320px; min-height: 320px; max-height: 320px; margin-top: var(--s-4); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+    .app > .app__pane--open { padding: var(--s-3) var(--s-3) 0; }
+    .app > .app__pane--open > .ui-doc { width: 100%; min-height: 320px; padding-right: 16px; }
+    .hero--split .hero__media { min-height: 300px; }
+  }
+  #pipeline .frame[data-visual] { border-color: transparent; padding: var(--s-5); }
+  #pipeline .pipeline-card { width: min(100%, 960px); height: 100%; min-height: 360px; padding: var(--s-5); display: flex; flex-direction: column; z-index: 1; }
+  #pipeline .pipeline-card .dg { flex: 1 1 auto; min-height: 300px; max-width: 100%; }
+  @media (max-width: 639px) {
+    #pipeline .frame[data-visual] { padding: var(--s-2); }
+    #pipeline .pipeline-card { width: 100%; height: 100%; min-height: 410px; padding: var(--s-2); }
+    #pipeline .pipeline-card .dg { min-height: 380px; }
+  }
+  #architecture.mo-lc { --mo-gap: 24px; }
+  #architecture .section-head--split { margin-bottom: var(--s-6); }
+  #architecture .arch-grid { align-items: stretch; }
+  #architecture .rows--spec .rows__name,
+  #architecture .rows--spec .rows__value,
+  #architecture .rows--spec > li > p { color: var(--ink); }
+  #architecture .rows--spec .rows__value { font-family: var(--font-mono); font-size: var(--t-small); }
+  #architecture .rows--spec > li > p { font-size: var(--t-small); }
+  #architecture .arch-proof { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-4); }
+  #architecture .arch-proof__head { display: flex; align-items: center; gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--u-line); font-weight: 500; }
+  #architecture .arch-proof__meta { margin-left: auto; font-family: var(--font-mono); font-size: var(--t-small); color: var(--ink); }
+  #architecture .arch-proof__list { display: grid; gap: var(--s-3); font-family: var(--font-mono); font-size: var(--t-small); color: var(--ink); }
+  #architecture .arch-proof__row { display: flex; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-3); background: var(--u-fill); border: 1px solid var(--u-line); border-radius: var(--r-sm); }
+  @media (max-width: 1279px) {
+    #architecture .section-head--split { margin-bottom: var(--s-4); }
+    #architecture .rows--spec > li { padding-block: var(--s-3); }
+    #architecture .rows--spec > li > p { display: none; }
+    #architecture .arch-proof { padding: var(--s-4); gap: var(--s-3); }
+  }
+  @media (min-width: 1280px) {
+    #architecture .arch-proof { height: 100%; }
+    #pricing > .wrap > .grid { flex: 1 1 auto; }
+    #faq .faq__item { padding-block: 30px; }
+    #faq .faq__item:first-child { padding-top: 0; }
+  }
+  #pricing .section-head--split { margin-bottom: var(--s-6); }
+  @media (min-width: 1024px) and (max-width: 1279px) { #pricing .section-head--split { margin-bottom: var(--s-4); } }
+  #pricing .plan__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  #pricing .plan__links { display: grid; gap: var(--s-2); justify-items: stretch; }
+  #pricing .plan__links .link { justify-content: center; min-height: 44px; font-size: var(--t-small); }
+  #faq .faq__proof { padding: var(--s-4); display: grid; gap: var(--s-3); font-size: var(--t-small); color: var(--ink); }
+  #faq .faq__icons { display: flex; align-items: center; gap: var(--s-3); }
+  @media (hover: hover) and (pointer: fine) {
+    .card--plan { transition: transform var(--dur) var(--ease); }
+    .card--plan:hover { transform: translateY(-2px); }
+  }
+  @media (max-width: 639px) {
+    #architecture .section-head--split { margin-bottom: var(--s-3); row-gap: var(--s-2); }
+    #architecture .section-head--split .t-lead { font-size: 16px; line-height: 1.4; }
+    #architecture .arch-grid { row-gap: var(--s-3); }
+    #architecture .rows--spec > li { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); padding-block: 5px; font-size: 13px; }
+    #architecture .rows--spec .rows__value { max-width: none; white-space: normal; font-size: 11.5px; line-height: 1.3; }
+    #architecture .arch-proof { padding: 10px 12px; gap: 6px; }
+    #architecture .arch-proof__head { padding-bottom: 6px; font-size: 13px; }
+    #architecture .arch-proof__meta { font-size: 11.5px; }
+    #architecture .arch-proof__list { gap: 5px; }
+    #architecture .arch-proof__row { padding: 4px 8px; font-size: 11.5px; }
+    #pricing.g2m > .wrap { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6); }
+    #pricing.g2m .grid { row-gap: var(--s-7); }
+    #faq .grid { row-gap: var(--s-3); }
+    #faq .stack-4 > * + * { margin-top: var(--s-3); }
+    #faq .faq__proof { padding: var(--s-2) var(--s-3); gap: var(--s-2); }
+    #faq .faq__item { padding: 6px 0; }
+    #faq .faq__item h3 { font-size: 17px; line-height: 1.2; }
+    #faq .faq__item p { font-size: 14px; line-height: 1.4; }
+    .closing__links > .footer__legal { flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  }
+  .close__word { font-size: clamp(44px, 9.2vw, 132px); line-height: 1.08; overflow: visible; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ZeroLeak PDF",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Web Browser (Windows, macOS, Linux)",
+  "offers": [
+    { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    { "@type": "Offer", "price": "19", "priceCurrency": "USD" },
+    { "@type": "Offer", "price": "9", "priceCurrency": "USD" }
+  ],
+  "description": "Browser-local PDF redactor and metadata sanitizer using pixel-burn destruction and checksum PII detection."
+}
+</script>
+</head>
+<body class="bg-topglow">
+<!-- type: software
+     deal: hero split, nav nav-cards, footer footer-dark, close close-word, rhythm surface-pairs, buttons solid, mark wordmark, ground sand, palette cool-white-slate, pairing reddit
+     effect: band silk-folds (#pipeline [data-visual]), card fluted-glass (#features)
+     moments: line-carries-colour (#architecture, from base)
+     backgrounds: workspace bg-dots, features plain, architecture surface, pricing plain, faq bg-band -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="nav__logo" href="#top">ZeroLeak PDF</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#workspace">Window <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#workspace">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax: 20px; --ay: 20px;">
+                    <div class="ui ui-files" data-ui="files" data-reading="Reading {n} of {total}">
+                      <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>3 files queued</span></div>
+                      <ul class="ui-files__grid">
+                        <li class="ui-file is-done">
+                          <span class="ui-file__icon"><img src="/assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
+                          <span class="ui-file__name">Contract.pdf</span>
+                          <span class="ui-file__kind">PDF</span>
+                          <span class="ui-file__bar"><i></i></span>
+                          <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        </li>
+                        <li class="ui-file is-done">
+                          <span class="ui-file__icon"><img src="/assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
+                          <span class="ui-file__name">Payroll_Nov.pdf</span>
+                          <span class="ui-file__kind">PDF</span>
+                          <span class="ui-file__bar"><i></i></span>
+                          <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        </li>
+                        <li class="ui-file is-done">
+                          <span class="ui-file__icon"><img src="/assets/icons/zip.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
+                          <span class="ui-file__name">clean-batch.zip</span>
+                          <span class="ui-file__kind">ZIP</span>
+                          <span class="ui-file__bar"><i></i></span>
+                          <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Local PDF window</span>
+              <span class="t-small muted">Review PII matches across contracts in RAM</span>
+            </a>
+            <a class="menu-card span-4" href="#features">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax: 20px; --ay: 20px;">
+                    <div class="ui ui-panel ui-checks" data-ui="checklist">
+                      <div class="ui-checks__head">
+                        <div class="ui-title">Metadata scrubber</div>
+                        <span class="ui-spacer"></span>
+                        <div class="ui-meta" data-checks-count>4 of 4</div>
+                      </div>
+                      <div class="ui-checks__bar"><i data-checks-bar style="--k:1"></i></div>
+                      <ul class="ui-checks__list">
+                        <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Info author cleared</span></li>
+                        <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">XMP packet stripped</span></li>
+                        <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Annotations removed</span></li>
+                        <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">SHA-256 receipt saved</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Four PDF safeguards</span>
+              <span class="t-small muted">Wipe Info dictionary, XMP XML, and notes</span>
+            </a>
+            <a class="menu-card span-4" href="#architecture">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax: 20px; --ay: 20px;">
+                    <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                      <div class="ui-term__head">
+                        <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="ui-term__title">audit/verify</span>
+                        <span class="ui-meta">wasm</span>
+                        <span class="ui-spacer"></span>
+                      </div>
+                      <div class="ui-term__screen" data-term-screen>
+                        <div class="ui-term__track" data-term-track>
+                          <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/local/</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>verify report.pdf</span></div>
+                          <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">text.layer</span><span class="ui-term__n">0 chars</span><span class="ui-term__t">pass</span></div>
+                          <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">csp.network</span><span class="ui-term__n">0 bytes</span><span class="ui-term__t">locked</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Local PDF policy</span>
+              <span class="t-small muted">0 selectable characters and 0 upload bytes</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#pipeline">Destruction</a></div>
+      <div class="nav__item"><a class="nav__link" href="#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/ko/">한국어</a>
+      <a class="btn btn--primary" href="/studio/">Redact a PDF</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero hero--split" id="top" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero__grid">
+        <div class="hero__text span-5">
+          <h1 id="hero-h">Redact PDFs locally inside your browser</h1>
+          <p class="hero__lead">Validates Korean RRN, business numbers, cards, IBAN, and API keys in browser RAM, wipes author metadata, and burns opaque masks at up to 300 DPI. Free up to 3 pages.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/studio/">Redact a PDF</a>
+            <a class="btn btn--secondary" href="/studio/?demo=1">Open test PDF</a>
+          </div>
+        </div>
+        <div class="hero__media panel span-6 start-7" data-ui-pause-host>
+          <div class="stage stage--fade-br" data-ui-loop>
+            <div class="at-corner to-edge fit" style="--ax: 28px; --ay: 28px; --ay-sm: 16px;">
+              <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
+                <div class="ui-pipe__head">
+                  <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 2.6-2.2 3.6-5.6 4.6"/></svg>
+                  <span class="ui-pipe__repo">zeroleak/worker</span><i class="ui-pipe__slash">/</i><code class="ui-pipe__ref">local</code>
+                  <span class="ui-pipe__run">#048</span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-pipe__total"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8.5" r="5.5"/><path d="M8 5.5v3l2 1.25M6.5 1.75h3"/></svg><span data-pipe-total>1.4s</span></span>
+                  <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done="Verified">Burning</span>
+                </div>
+                <div class="ui-pipe__commit">
+                  <span class="ui-avatar" data-tone="1">ZL</span>
+                  <span class="ui-pipe__msg">hr-agreement-2026.pdf</span>
+                  <code class="ui-pipe__sha">4 pages</code>
+                  <button class="ui-btn ui-btn--ghost ui-btn--sm ui-pipe__btn" type="button" tabindex="-1" data-pipe-btn data-done="Re-check">Stop</button>
+                </div>
+                <ol class="ui-pipe__steps">
+                  <li class="ui-pipe__step is-done" data-step="checkout"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="/assets/icons/pdf.svg" alt="" width="16" height="16"></span><span class="ui-pipe__nm">Parse PDF</span></span><code class="ui-pipe__cmd">pdfjs local worker</code><span class="ui-pipe__time" data-time>180ms</span><span class="ui-pipe__bar"><i></i></span></li>
+                  <li class="ui-pipe__step is-done" data-step="install"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2 5.5V3.5A1.5 1.5 0 0 1 3.5 2h2m5 0h2A1.5 1.5 0 0 1 14 3.5v2m0 5v2a1.5 1.5 0 0 1-1.5 1.5h-2m-5 0h-2A1.5 1.5 0 0 1 2 12.5v-2"/><circle cx="8" cy="8" r="2"/></svg></span><span class="ui-pipe__nm">Checksum</span></span><code class="ui-pipe__cmd">14 PII spans</code><span class="ui-pipe__time" data-time>90ms</span><span class="ui-pipe__bar"><i></i></span></li>
+                  <li class="ui-pipe__step is-run" data-step="test" style="--k:0.65"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m8 2 6 3.2L8 8.4 2 5.2 8 2z"/><path d="m2 8 6 3.2L14 8"/><path d="m2 10.8 6 3.2 6-3.2"/></svg></span><span class="ui-pipe__nm">Pixel burn</span></span><code class="ui-pipe__cmd">canvas 300 DPI</code><span class="ui-pipe__time" data-time="420ms">Burn</span><span class="ui-pipe__bar"><i></i></span></li>
+                  <li class="ui-pipe__step" data-step="build"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 2 13 4.2v3.6c0 3-2.1 5.4-5 6.4-2.9-1-5-3.4-5-6.4V4.2L8 2z"/><path d="m5.8 8.2 1.6 1.6 3-3.2"/></svg></span><span class="ui-pipe__nm">Verify</span></span><code class="ui-pipe__cmd">0 chars, Info wiped</code><span class="ui-pipe__time" data-time="110ms">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
+                </ol>
+                <div class="ui-pipe__log" aria-hidden="true">
+                  <span class="ui-pipe__line" data-step="checkout"><b>&gt;</b>opened hr-agreement-2026.pdf in RAM</span>
+                  <span class="ui-pipe__line" data-step="checkout">extract text layers: 4 pages indexed</span>
+                  <span class="ui-pipe__line" data-step="install"><b>&gt;</b>kr_rrn mod-11 matched 3 entries</span>
+                  <span class="ui-pipe__line" data-step="install">api_key, credit_card, iban: 11 entries matched</span>
+                  <span class="ui-pipe__line is-on" data-step="test"><b>&gt;</b>flatten RGBA buffer at 300 DPI</span>
+                  <span class="ui-pipe__line is-on" data-step="test">painted 14 opaque masks on pixel buffer</span>
+                  <span class="ui-pipe__line" data-step="build"><b>&gt;</b>re-parse verify: 0 selectable chars</span>
+                  <span class="ui-pipe__line" data-step="build">outbound bytes over network: 0 B</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ly-float">
+            <div class="ly-float__row"><span class="ly-live">Local session</span><span>0 B sent</span></div>
+            <div class="ly-float__title">14 PII masks burned, 0 chars left</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-dots" id="workspace" aria-labelledby="workspace-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="section-head span-5">
+          <h2 id="workspace-h">Inspect, mask, and verify inside one local window</h2>
+        </div>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">Detected matches appear beside the document canvas so you toggle coordinates or drag manual boxes before flattening pixels.</p>
+          <p><a class="link" href="/studio/">Open redactor</a></p>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="ZeroLeak PDF queue beside redacted contract clauses" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Scanning" data-done="Burned">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Workspace <i>/</i> <b>Queue</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Filter</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Queue<em>10</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Scanning<em>2</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Burned<em>4</em></span>
+                <span class="ui-win__label">Rules</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>RRN</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>IBAN</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Owner</span><span>Document</span><span>Status</span><span>Matches</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">MS</span><span class="ui-win__who">Minjun Seo</span><span class="ui-win__sub">Q3_Tax_Filing.pdf</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">14</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">HP</span><span class="ui-win__who">Hyejin Park</span><span class="ui-win__sub">Employment_Agreement.pdf</span><span class="ui-win__st is-you" data-st>Review</span><span class="ui-win__age">9</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">DK</span><span class="ui-win__who">David Kim</span><span class="ui-win__sub">Vendor_NDA_Signed.pdf</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">6</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">CE</span><span class="ui-win__who">Claire Evans</span><span class="ui-win__sub">EU_Wire_Statement.pdf</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">12</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">SC</span><span class="ui-win__who">Seungwoo Cho</span><span class="ui-win__sub">Infra_Runbook_v4.pdf</span><span class="ui-win__st is-done" data-st>Burned</span><span class="ui-win__age">11</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">HW</span><span class="ui-win__who">Hannah Weber</span><span class="ui-win__sub">Payroll_Export_Nov.pdf</span><span class="ui-win__st is-done" data-st>Burned</span><span class="ui-win__age">23</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">JL</span><span class="ui-win__who">Junho Lim</span><span class="ui-win__sub">Audit_Evidence_Set.pdf</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">8</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">RY</span><span class="ui-win__who">Rachel Yun</span><span class="ui-win__sub">Supplier_Master_List.pdf</span><span class="ui-win__st is-done" data-st>Burned</span><span class="ui-win__age">17</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">DK</span><span class="ui-win__who">Donghyun Kang</span><span class="ui-win__sub">Corp_Tax_Return.pdf</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">19</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">EC</span><span class="ui-win__who">Emily Cho</span><span class="ui-win__sub">Board_Minutes_Oct.pdf</span><span class="ui-win__st is-done" data-st>Burned</span><span class="ui-win__age">5</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-doc" data-ui="doc">
+            <article class="ui-doc__page">
+              <div class="ui-doc__label">Employment_Agreement.pdf · Page 1</div>
+              <div class="ui-doc__title">4. Tax identification and payout account</div>
+              <div class="ui-doc__text">Employee Resident Registration Number <mark class="ui-doc__mark is-on">890412-1******</mark> is recorded solely for local withholding compliance and payroll reporting.</div>
+              <div class="ui-doc__text">Corporate withholding agent number <mark class="ui-doc__mark" data-kind="BizNo match" data-msg="Validated by NTS 10-digit weight checksum." data-where="Section 4, page 1">124-81-*****</mark> must be removed prior to external vendor circulation.</div>
+              <div class="ui-doc__text">Settlement wire card reference ends in 1111 and authorization tokens are stripped from both canvas pixels and the rebuilt document dictionary.</div>
+              <div class="ui-doc__text">Creator metadata and embedded XMP XML packets from Word or Acrobat are erased before saving.</div>
+              <div class="ui-doc__text">Each page is rasterized at 300 DPI and saved with zero selectable text operators, empty Producer tags, and no surviving comments.</div>
+              <div class="ui-doc__text">Post-export verification confirms 0 extracted text characters and computes a local SHA-256 fingerprint before closing RAM buffers.</div>
+            </article>
+            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
+              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>RRN Checksum</span></div>
+              <div class="ui-doc__msg" data-doc-msg>Matched calendar prefix and mod-11 check digit.</div>
+              <div class="ui-doc__where" data-doc-where>Coordinate x=241 y=184 · 0 network bytes</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pipeline" aria-labelledby="pipeline-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="pipeline-h">Pixel burning destroys hidden PDF text. <span class="muted">Black overlay rectangles leave strings selectable.</span></h2>
+      </div>
+      <div class="frame fill" data-visual aria-label="Local pixel-burn and post-export verification pipeline">
+        <div class="frame__fx" data-fx="silk-folds" data-fx-seed="17"></div>
+        <div class="ui ui-panel pipeline-card">
+          <div class="dg" data-icon-base="/assets/icons/" data-diagram='{
+            "layout": "lanes",
+            "ground": "none",
+            "curve": "curve",
+            "alt": "A PDF file enters local browser RAM, branches through pixel burning and metadata wiping, and outputs a verified 0-character PDF.",
+            "input": { "label": "File.pdf", "icon": "pdf", "meta": "Local", "kindCompact": "pill" },
+            "core": { "label": "Canvas", "icon": "ui:cpu" },
+            "lanes": [
+              { "label": "Burn pixels", "icon": "ui:layers", "meta": "300 DPI", "done": true, "kindCompact": "pill" },
+              { "label": "Wipe meta", "icon": "ui:eraser", "meta": "XMP + Info", "done": true, "kindCompact": "pill" }
+            ],
+            "output": { "label": "Clean PDF", "icon": "ui:shield-check", "meta": "0 chars", "done": true, "kindCompact": "pill" }
+          }'></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2 g2m" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">Four PDF safeguards. <span class="muted">Local audit, metadata wipe, ZIP batches, and checksums.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Verify zero PDF text remains</h3>
+            <p>Each exported PDF is re-opened locally to count remaining selectable characters.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-params='{"drift":0}' data-fx-seed="11">
+              <div class="stage stage--fade-b">
+                <div class="at-corner to-edge fit" style="--ax: 20px; --ay: 24px; --ay-sm: 16px;" data-ui-loop>
+                  <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                    <div class="ui-term__head">
+                      <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="ui-term__title">zeroleak/audit</span>
+                      <span class="ui-meta">wasm</span>
+                      <span class="ui-spacer"></span>
+                    </div>
+                    <div class="ui-term__screen" data-term-screen>
+                      <div class="ui-term__track" data-term-track>
+                        <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/ram/</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>verify report.pdf</span></div>
+                        <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>4 of 4 checks</span></div>
+                        <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">text_layer</span><span class="ui-term__n">0 chars</span><span class="ui-term__t">14ms</span></div>
+                        <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">xmp_meta</span><span class="ui-term__n">wiped</span><span class="ui-term__t">6ms</span></div>
+                        <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">notes</span><span class="ui-term__n">0 nodes</span><span class="ui-term__t">4ms</span></div>
+                        <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">sha256</span><span class="ui-term__n">ready</span><span class="ui-term__t">9ms</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>Strip hidden PDF metadata</h3>
+            <p>Clears Author, Creator tool, Producer string, XMP XML packets, and hidden comments.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-params='{"drift":0}' data-fx-seed="12">
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max: 360px; --ax: max(20px, 50% - 180px); --ay: 28px; --ay-sm: 16px;">
+                  <div class="ui ui-panel ui-checks" data-ui="checklist">
+                    <div class="ui-checks__head">
+                      <div class="ui-title">Metadata inspection</div>
+                      <span class="ui-spacer"></span>
+                      <div class="ui-meta" data-checks-count>4 of 4</div>
+                    </div>
+                    <div class="ui-checks__bar"><i data-checks-bar style="--k:1"></i></div>
+                    <ul class="ui-checks__list">
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Wipe Author and Title fields</span></li>
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Strip embedded XMP packet</span></li>
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Clear Creator and Producer</span></li>
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Flatten PDF annotations</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Redact multi-PDF ZIP batches</h3>
+            <p>Queue contracts, payroll sheets, and NDAs and download burned files with JSON logs in one ZIP.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-params='{"drift":0}' data-fx-seed="13">
+              <div class="stage">
+                <div class="at-corner fit" style="--ax: 24px; --ay: 24px; --ay-sm: 16px;">
+                  <div class="ui ui-files" data-ui="files" data-reading="Processed {n} of {total}">
+                    <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>4 documents bundled</span></div>
+                    <ul class="ui-files__grid">
+                      <li class="ui-file is-done">
+                        <span class="ui-file__icon"><img src="/assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
+                        <span class="ui-file__name">Contract_Q3.pdf</span>
+                        <span class="ui-file__kind">PDF</span>
+                        <span class="ui-file__bar"><i></i></span>
+                        <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      </li>
+                      <li class="ui-file is-done">
+                        <span class="ui-file__icon"><img src="/assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
+                        <span class="ui-file__name">Payroll_Nov.pdf</span>
+                        <span class="ui-file__kind">PDF</span>
+                        <span class="ui-file__bar"><i></i></span>
+                        <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      </li>
+                      <li class="ui-file is-done">
+                        <span class="ui-file__icon"><img src="/assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
+                        <span class="ui-file__name">Tax_Return.pdf</span>
+                        <span class="ui-file__kind">PDF</span>
+                        <span class="ui-file__bar"><i></i></span>
+                        <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      </li>
+                      <li class="ui-file is-done">
+                        <span class="ui-file__icon"><img src="/assets/icons/zip.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></span>
+                        <span class="ui-file__name">redacted-all.zip</span>
+                        <span class="ui-file__kind">ZIP</span>
+                        <span class="ui-file__bar"><i></i></span>
+                        <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card card--row card--open span-6">
+            <h3>Check PDF identity formats</h3>
+            <p>Checksums confirm mod-11 RRN, NTS business numbers, Luhn cards, and mod-97 IBANs locally.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-params='{"drift":0}' data-fx-seed="14">
+              <div class="stage stage--fade-b">
+                <div class="at-right to-edge" style="--ax: 28px; --ay: 40px; --ay-sm: 20px;">
+                  <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                    <div class="ui-head">
+                      <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                      <div class="ui-title">Active PII detectors</div>
+                      <span class="ui-spacer"></span>
+                      <div class="ui-meta" data-tg-count>5 of 5 on</div>
+                    </div>
+                    <ul class="ui-toggles__list">
+                      <li class="ui-tg">
+                        <span class="ui-tg__text"><span class="ui-tg__label">Korean RRN (mod-11)</span><span class="ui-tg__sub">Calendar + official check digit</span></span>
+                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Korean RRN checksum"><i></i></button>
+                      </li>
+                      <li class="ui-tg">
+                        <span class="ui-tg__text"><span class="ui-tg__label">KR Business No (NTS)</span><span class="ui-tg__sub">10-digit weight verification</span></span>
+                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Korean business number check"><i></i></button>
+                      </li>
+                      <li class="ui-tg">
+                        <span class="ui-tg__text"><span class="ui-tg__label">Credit cards (Luhn mod-10)</span><span class="ui-tg__sub">13 to 19 digit card numbers</span></span>
+                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Luhn credit card check"><i></i></button>
+                      </li>
+                      <li class="ui-tg">
+                        <span class="ui-tg__text"><span class="ui-tg__label">IBAN accounts (mod-97)</span><span class="ui-tg__sub">ISO 13616 bank identifiers</span></span>
+                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="IBAN mod-97 check"><i></i></button>
+                      </li>
+                      <li class="ui-tg">
+                        <span class="ui-tg__text"><span class="ui-tg__label">API keys and secrets</span><span class="ui-tg__sub">OpenAI, AWS AKIA, GitHub, JWT</span></span>
+                        <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="API keys and secrets"><i></i></button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="architecture" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="arch-h">
+    <div class="wrap">
+      <div class="section-head--split">
+        <div>
+          <h2 id="arch-h">Browser-local PDF policy</h2>
+          <p class="t-lead">Parsing, scanning, and raster rebuilding run in browser memory while HTTP Content-Security-Policy rules block storage server requests.</p>
+        </div>
+        <a class="link" href="/privacy-proof/">Inspect security proof</a>
+      </div>
+      <div class="grid arch-grid fill">
+        <div class="span-6">
+          <ul class="rows rows--spec">
+            <li><span class="rows__name">PDF rendering</span><span class="rows__value">local pdfjs-dist WASM</span><p>Worker bundles ship locally inside the site build.</p></li>
+            <li><span class="rows__name">Masking method</span><span class="rows__value">RGBA canvas overwrite</span><p>Solid pixels replace source regions before PDF assembly.</p></li>
+            <li><span class="rows__name">Network policy</span><span class="rows__value">'self' + Polar key API</span><p>CSP blocks third-party uploads and storage hosts.</p></li>
+            <li><span class="rows__name">PII detectors</span><span class="rows__value">RRN, BizNo, Luhn, IBAN, SSN</span><p>All eleven format and checksum checks run in RAM.</p></li>
+            <li><span class="rows__name">Export verify</span><span class="rows__value">0 chars + SHA-256 hash</span><p>Saved files are re-parsed locally to prove zero text.</p></li>
+          </ul>
+        </div>
+        <div class="span-6">
+          <div class="ui ui-panel arch-proof">
+            <div class="arch-proof__head">
+              <img src="/assets/icons/ui-shield-check.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+              <span>HTTP CSP &amp; local RAM isolation</span>
+              <span class="arch-proof__meta">0 B uploaded</span>
+            </div>
+            <div class="arch-proof__list">
+              <div class="arch-proof__row"><span>default-src</span><span>'self'</span></div>
+              <div class="arch-proof__row"><span>connect-src</span><span>'self' https://api.polar.sh</span></div>
+              <div class="arch-proof__row"><span>worker-src</span><span>'self'</span></div>
+              <div class="arch-proof__row"><span>post-export check</span><span>0 text ops</span></div>
+              <div class="arch-proof__row"><span>metadata strip</span><span>Info + XMP</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2m" id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap">
+      <div class="section-head--split">
+        <div>
+          <h2 id="pricing-h">Pricing</h2>
+          <p class="t-lead">Free up to 3 pages per PDF. Own Pro once for $19 or subscribe monthly for large ZIP batches.</p>
+        </div>
+        <a class="link" href="/studio/?pricing=1">Enter license key</a>
+      </div>
+      <div class="grid">
+        <article class="card card--plan span-6">
+          <div class="plan__head"><h3>Free PDF redactor</h3><img src="/assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></div>
+          <p>For single contracts and short document checks without sign-up.</p>
+          <p class="price"><span class="t-stat">$0</span><span class="t-small muted">no account</span></p>
+          <a class="btn btn--secondary" href="/studio/">Redact a PDF</a>
+          <ul class="checks">
+            <li>Up to 3 pages per PDF</li>
+            <li>All 11 PII checksums and metadata wipe</li>
+            <li>150 DPI export and 0-char audit check</li>
+          </ul>
+        </article>
+
+        <article class="card card--plan is-featured span-6">
+          <div class="plan__head"><h3>Pro PDF license</h3><img src="/assets/icons/zip.svg" alt="" width="24" height="24" loading="lazy" decoding="async"></div>
+          <p>For legal, compliance, HR, and finance teams processing full files and ZIP batches.</p>
+          <p class="price"><span class="t-stat">$19</span><span class="t-small muted">once, or $9/mo</span></p>
+          <div class="plan__links">
+            <a class="btn btn--primary" href="https://buy.polar.sh/polar_cl_QxcMXwa2l3suy0DMniWpO77mOSfYb6v7Aq5v03BzGzw" target="_blank" rel="noopener noreferrer">Buy Pro Lifetime ($19)</a>
+            <a class="link" href="https://buy.polar.sh/polar_cl_6AXZXc3RbljhEL3varvqT6WSlNU0OorIs52ys3EpoHg" target="_blank" rel="noopener noreferrer">Subscribe Monthly ($9/mo)</a>
+          </div>
+          <ul class="checks">
+            <li>Unlimited pages and 300 DPI PNG/JPEG</li>
+            <li>Batch multi-PDF ZIP export and presets</li>
+            <li>Verification PDF and JSON audit logs</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <div class="section-head" style="margin-bottom: 0;">
+            <h2 id="faq-h">PDF Questions</h2>
+            <p class="t-lead">Local execution, text-layer wiping, and Polar keys.</p>
+          </div>
+          <div class="ui ui-panel faq__proof">
+            <div class="faq__icons">
+              <img src="/assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+              <img src="/assets/icons/ui-scan-eye.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+              <img src="/assets/icons/ui-eraser.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+              <img src="/assets/icons/ui-shield-check.svg" alt="" width="24" height="24" loading="lazy" decoding="async">
+            </div>
+            <span>Local WASM · 0 B uploaded · 5 browsers/key</span>
+          </div>
+          <p><a class="link" href="/studio/">Open redactor</a></p>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item">
+            <h3>Are PDF files uploaded anywhere?</h3>
+            <p>Never. Parsing, scanning, pixel burning, and export execute in RAM while CSP headers block uploads.</p>
+          </div>
+          <div class="faq__item">
+            <h3>Can masked PDF text be copied?</h3>
+            <p>No. Pages flatten into pixels after masking coordinates, rebuilding a PDF with zero text operators.</p>
+          </div>
+          <div class="faq__item">
+            <h3>Do scanned PDFs work locally?</h3>
+            <p>Yes. Rules scan text layers while manual boxes redact scanned page images identically on export.</p>
+          </div>
+          <div class="faq__item">
+            <h3>How does the Polar Pro PDF key work?</h3>
+            <p>A Polar key activates up to five browsers for unlimited pages, 300 DPI output, and ZIP batches.</p>
+          </div>
+          <div class="faq__item">
+            <h3>How is zero text verified?</h3>
+            <p>Each exported PDF is re-parsed locally to confirm 0 extractable characters and a SHA-256 hash.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">Redact PDF files without uploading</h2>
+          <p class="t-lead">Free up to 3 pages in your browser, with zero PDF uploads.</p>
+        </div>
+        <a class="btn btn--primary" href="/studio/">Redact a PDF</a>
+      </div>
+      <p class="close__word" aria-hidden="true">ZeroLeak PDF</p>
+    </div>
+
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <p class="footer__lede">Local pixel-burn redaction and metadata sanitization in your browser.</p>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#workspace">Window</a></li>
+            <li><a href="#pipeline">Destruction</a></li>
+            <li><a href="#features">Safeguards</a></li>
+            <li><a href="/studio/">Redactor Studio</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Security</h3>
+          <ul>
+            <li><a href="#architecture">Policy</a></li>
+            <li><a href="/privacy-proof/">Privacy Proof</a></li>
+            <li><a href="/metadata-stripper/">Metadata Stripper</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Pricing</h3>
+          <ul>
+            <li><a href="#pricing">Plans</a></li>
+            <li><a href="https://buy.polar.sh/polar_cl_QxcMXwa2l3suy0DMniWpO77mOSfYb6v7Aq5v03BzGzw" target="_blank" rel="noopener noreferrer">Lifetime ($19)</a></li>
+            <li><a href="#faq">Questions</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="/ko/">한국어 (KR)</a></li>
+            <li><a href="/privacy.html">Privacy</a></li>
+            <li><a href="/terms.html">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__legal">
+        <span>&copy; 2026 ZeroLeak PDF</span>
+        <span>File and format icons belong to their respective owners.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+<script type="module" src="/assets/diagrams/mount.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <rect x="64" y="64" width="1072" height="502" rx="28" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <rect x="110" y="120" width="280" height="40" rx="20" fill="#065f46"/>
+  <text x="140" y="146" fill="#6ee7b7" font-family="system-ui,sans-serif" font-size="18" font-weight="700">0 BYTES UPLOADED</text>
+  <text x="110" y="248" fill="#ffffff" font-family="system-ui,sans-serif" font-size="60" font-weight="800">ZeroLeak PDF</text>
+  <text x="110" y="316" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="30" font-weight="500">100% Browser-Local Pixel-Burn PDF Redactor</text>
+  <text x="110" y="366" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="24">Global + Korean PII Checksums • Metadata Scrubber • 0-Text Verification</text>
+  <rect x="110" y="428" width="220" height="52" rx="12" fill="#059669"/>
+  <text x="144" y="462" fill="#ffffff" font-family="system-ui,sans-serif" font-size="22" font-weight="700">SSN: [REDACTED]</text>
+</svg>

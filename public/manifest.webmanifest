@@ -1,0 +1,16 @@
+{
+  "name": "ZeroLeak PDF — Zero-Upload PDF Redactor",
+  "short_name": "ZeroLeak PDF",
+  "description": "100% browser-local PDF redactor and metadata sanitizer with true pixel-burn destruction.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
