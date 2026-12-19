@@ -1,42 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://zeroleakpdf.pages.dev/</loc>
+    <loc>https://mintflavor.github.io/zeroleak-pdf/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://zeroleakpdf.pages.dev/studio/</loc>
+    <loc>https://mintflavor.github.io/zeroleak-pdf/studio/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://zeroleakpdf.pages.dev/ko/</loc>
+    <loc>https://mintflavor.github.io/zeroleak-pdf/ko/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://zeroleakpdf.pages.dev/metadata-stripper/</loc>
+    <loc>https://mintflavor.github.io/zeroleak-pdf/metadata-stripper/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://zeroleakpdf.pages.dev/privacy-proof/</loc>
+    <loc>https://mintflavor.github.io/zeroleak-pdf/privacy-proof/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://zeroleakpdf.pages.dev/privacy.html</loc>
+    <loc>https://mintflavor.github.io/zeroleak-pdf/privacy.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://zeroleakpdf.pages.dev/terms.html</loc>
+    <loc>https://mintflavor.github.io/zeroleak-pdf/terms.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://zeroleakpdf.pages.dev/licenses.html</loc>
+    <loc>https://mintflavor.github.io/zeroleak-pdf/licenses.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>

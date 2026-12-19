@@ -59,10 +59,10 @@ export interface MonetizationConfig {
 export const MONETIZATION_CONFIG: MonetizationConfig = {
   provider: 'polar',
   billingPaused: true,
-  siteUrl: (env.VITE_SITE_URL || 'https://zeroleakpdf.pages.dev').replace(/\/$/, ''),
-  githubRepoUrl: env.VITE_GITHUB_REPO_URL || 'https://github.com/zeroleak-pdf/zeroleak-pdf',
+  siteUrl: (env.VITE_SITE_URL || 'https://mintflavor.github.io/zeroleak-pdf').replace(/\/$/, ''),
+  githubRepoUrl: env.VITE_GITHUB_REPO_URL || 'https://github.com/Mintflavor/zeroleak-pdf',
   githubIssuesUrl:
-    env.VITE_GITHUB_ISSUES_URL || 'https://github.com/zeroleak-pdf/zeroleak-pdf/issues',
+    env.VITE_GITHUB_ISSUES_URL || 'https://github.com/Mintflavor/zeroleak-pdf/issues',
   ga4MeasurementId: env.VITE_GA4_MEASUREMENT_ID || '',
   checkoutUrlLifetime: 'https://buy.polar.sh/polar_cl_QxcMXwa2l3suy0DMniWpO77mOSfYb6v7Aq5v03BzGzw',
   checkoutUrlMonthly: 'https://buy.polar.sh/polar_cl_6AXZXc3RbljhEL3varvqT6WSlNU0OorIs52ys3EpoHg',

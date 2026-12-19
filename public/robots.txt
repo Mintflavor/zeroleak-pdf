@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zeroleakpdf.pages.dev/sitemap.xml
+Sitemap: https://mintflavor.github.io/zeroleak-pdf/sitemap.xml

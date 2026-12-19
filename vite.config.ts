@@ -17,11 +17,11 @@ function normalizeBase(raw?: string): string {
 }
 
 const base = normalizeBase(process.env.VITE_BASE_PATH);
-const siteUrl = (process.env.VITE_SITE_URL || 'https://zeroleakpdf.pages.dev')
+const siteUrl = (process.env.VITE_SITE_URL || 'https://mintflavor.github.io/zeroleak-pdf')
   .trim()
   .replace(/\/$/, '');
 const githubRepoUrl = (
-  process.env.VITE_GITHUB_REPO_URL || 'https://github.com/zeroleak-pdf/zeroleak-pdf'
+  process.env.VITE_GITHUB_REPO_URL || 'https://github.com/Mintflavor/zeroleak-pdf'
 ).trim();
 const githubIssuesUrl = (
   process.env.VITE_GITHUB_ISSUES_URL || `${githubRepoUrl.replace(/\/$/, '')}/issues`
